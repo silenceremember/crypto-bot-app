@@ -184,6 +184,7 @@ function strategies() {
       <div class="one small">${verdict}</div>
       <div class="one mut small">${summary}${badge}</div>
       ${stats}${one(s.note, "mut small")}
+      ${s.observations?.length ? `<details><summary>Trade history (${s.observations.length})</summary><ul>${s.observations.map(line => `<li class="small">${esc(line)}</li>`).join("")}</ul></details>` : ""}
       ${rules}</div>`;
   }).join("");
   return `<div class="card"><h3>Strategies and rules <span class="sub">· paper, fees incl.</span></h3>${rows}
