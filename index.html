@@ -60,6 +60,27 @@ button.act{border:0;border-radius:10px;padding:7px 12px;background:var(--acc);co
 button.danger{background:var(--bad);color:#fff}
 a{color:var(--acc);text-decoration:none}
 #err{display:none;background:var(--bad);color:#fff;padding:10px 12px}
+
+:root{--surface:var(--tg-theme-section-bg-color,var(--bg))}
+body{font-variant-numeric:tabular-nums}
+.st-head .main,.st .more,.st .summary,.st .marks,.st details{white-space:normal;overflow-wrap:anywhere}
+.st-head .main{font-size:14px;line-height:1.35}
+.st-head .side{margin-left:auto}.st{padding:12px 0}
+.st .marks{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));line-height:1.7;margin-top:3px;column-gap:4px}.st .summary{margin-top:4px}
+.st summary,.more-button{font-size:12px;cursor:pointer;color:var(--tg-theme-link-color,var(--acc));margin-top:4px}
+.more-button{border:0;background:transparent;padding:8px 0;font-weight:600}
+.st .summary .mini{margin-right:6px;vertical-align:2px}
+.main-card h3{margin:0;white-space:normal}.main-card .side{font-size:14px}
+.main-card .real-pnl{font-size:22px;font-weight:700;line-height:1.4;margin-top:4px}
+.position{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding-top:9px;margin-top:8px;border-top:1px solid var(--bg)}
+.position .full{grid-column:span 2}.position b{font-size:14px}
+.main-card{border-left:3px solid var(--acc)}
+.live-top{display:flex;align-items:center;justify-content:space-between;gap:5px}
+.filters{display:flex;gap:4px;padding-bottom:8px}
+.filters button{font:inherit;font-weight:600;font-size:12px;border:0;padding:8px 3px;border-radius:8px;flex:1;background:var(--bg);color:var(--fg);cursor:pointer}
+.filters button[aria-pressed=true]{background:var(--acc);color:var(--accfg)}
+.row .main,.st-head .main{min-width:0}
+@media (max-width:380px){main{padding:9px}.card{padding:10px}.st-head .side{font-size:13px}}
 </style>
 </head>
 <body>
@@ -152,10 +173,45 @@ const failLabel = v => v.startsWith("fail") ? v.slice(0, 24) : v.split(":").pop(
 const mini = p => `<span class="mini"><i style="width:${Math.min(100, p || 0).toFixed(0)}%"></i></span>`;
 
 // strategies with their frozen rules right under them (dashboard "Strategies and rules")
+let scope = "main", showAllStudies = false;
+const expanded = new Set();
+document.addEventListener("toggle",e=>{
+  const k=e.target.dataset?.key;
+  if(k && e.target.isConnected) e.target.open ? expanded.add(k) : expanded.delete(k);
+},true);
+function token(mint) {
+  if (!mint) return "";
+  return /^[A-Z0-9_]{1,24}USDT$/.test(mint) ? esc(mint)
+    : `<a href="https://gmgn.ai/sol/token/${esc(mint)}">${short(mint)}</a>`;
+}
+function liveCard() {
+  const x = S.live;
+  if (!x) return "";
+  if (x.net == null) return '<div class="card warn">Live · Journal unavailable</div>';
+  const pnl = Number(x.net);
+  const rows=x.positions.map(p=>`<div class="position"><div class="full"><b>${esc(p.symbol)}</b> · Short · ${esc(p.qty)} · ${esc(p.phase)}</div>
+      <div><span class="mut small">Entry</span><br><b>${esc(p.entry)}</b></div>
+      <div><span class="mut small">Stop</span><br><b>${esc(p.stop)}</b></div>
+      <div class="full small">Planned exit · ${esc(p.exit)} MSK</div></div>`).join("");
+  return `<section class="card main-card"><div class="live-top"><h3>Live · Binance USDⓈ-M · ${esc(x.name)}</h3>
+    <span class="pill ${x.status==="Running"?"ok":"warn"}">${esc(x.status)}</span></div>
+    <div class="real-pnl"><span class="${cls(pnl)}">${pnl>=0?"+":""}${pnl.toFixed(2)}</span> USDT</div>
+    <div class="mut small">Realized · ${x.closed} closed · all versions<br>Excludes open PnL and spot</div>
+    ${rows || '<p class="mut">No open short positions</p>'}
+    <div class="mut small" style="margin-top:7px">Journal · ${esc(x.time)} MSK</div></section>`;
+}
+
 function strategies() {
   const L = S.strategies || [];
   if (!L.length) return S.warming ? '<div class="card" style="opacity:.7">Building strategy cards after a restart...</div>' : "";
-  const rows = L.map(s => {
+  const missing=[...new Set(L.flatMap(s=>s.missing_books||[]))];
+  const bookNote=missing.length?`<div class="warn small">Paper · book unavailable for ${esc(missing.join(", "))}</div>`:"";
+  const isMain=s=>(s.priority??99)<99;
+  const nMain=L.filter(isMain).length;
+  const selected=scope==="main" && !nMain?"all":scope;
+  const controls=[...(nMain?[["main","Main",nMain]]:[]),["open","Open",L.filter(s=>s.open).length],["all","All",L.length]]
+    .map(([k,label,n])=>`<button id="filter-${k}" aria-pressed="${selected===k}" onclick="scope='${k}';render()">${label} · ${n}</button>`).join("");
+  const rows = L.filter(s=>selected==="main"?isMain(s):selected==="open"?s.open:true).map(s => {
     const rules = s.rules.map(r => {
       const state = r.status === "pass" ? '<span class="pill ok">pass</span>'
         : r.need && (r.status !== "fail" || (r.tokens || 0) < r.need)
@@ -174,30 +230,39 @@ function strategies() {
     const pnl = s.currency ? s.pnl : s.pnl_sol;
     const pnlText = s.currency && pnl != null ? `${pnl >= 0 ? "+" : ""}${pnl.toFixed(2)} ${esc(s.currency)}`
       : s.closed ? sol(pnl) : "–";
-    const summary = `${s.since ? `since ${hhmm(s.since)} · ` : ""}${s.closed} trades`
+    const summary = `${s.since ? `since ${new Date(s.since*1000).toLocaleDateString("en-GB",{day:"2-digit",month:"short",timeZone:"Europe/Moscow"})} · ` : ""}${s.closed} trades`
       + (s.tokens == null ? "" : ` · ${s.tokens} tokens · win ${s.win_rate == null ? "–" : Math.round(s.win_rate * 100) + "%"}`)
       + (s.open ? ` · <span style="color:var(--acc)">${s.open} open</span>` : "");
     const stats = s.tokens == null ? "" : `<div class="one small">${perTrade(s.mean, s.ci) || "–"}<span class="mut">/trade · −top1%</span> <span class="${cls(s.ex_top)}">${sol(s.ex_top)}</span>
         <span class="mut">· −best</span> <span class="${cls(s.ex_wallet)}">${sol(s.ex_wallet)}</span>${s.sim != null ? ` <span class="mut">· sim ${pct(s.sim)}</span>` : ""}</div>`;
-    return `<div class="st"><div class="st-head"><span class="main one">${esc(s.title)}</span>
+    const marks=s.open_marks?.length?`<div class="marks small" title="Open PnL · USDT">${s.open_marks.map(x=>`<span>${esc(x)}</span>`).join("")}</div>`:"";
+    const warning=s.warning?`<div class="warn small">${esc(s.warning)}</div>`:"";
+    const more=[s.hint,s.note].filter(Boolean).map(x=>`<div class="mut more small">${esc(x)}</div>`).join("");
+    const compact=isMain(s) || s.hint?.length>80;
+    const shortHint=String(s.hint||"").split(" · ")[0];
+    const mainProgress=compact && !s.label ? mini(s.pct)+" "+esc(shortHint) : verdict;
+    return `<div class="st"><div class="st-head"><span class="main">${esc(s.title)}</span>
         <span class="side ${cls(pnl)}">${pnlText}</span></div>
-      <div class="one small">${verdict}</div>
-      <div class="one mut small">${summary}${badge}</div>
-      ${stats}${one(s.note, "mut small")}
-      ${s.observations?.length ? `<details><summary>Trade history (${s.observations.length})</summary><ul>${s.observations.map(line => `<li class="small">${esc(line)}</li>`).join("")}</ul></details>` : ""}
+      <div class="summary small">${mainProgress}</div>
+      <div class="summary mut small">${summary}${badge}</div>
+      ${warning}${marks}
+      ${compact || s.note ? `<details data-key="spec-${esc(s.key)}"><summary>Rules and sizing</summary>${more}${s.mean!=null?stats:""}</details>` : stats}
+      ${s.observations?.length ? `<details data-key="obs-${esc(s.key)}"><summary>Trade history (${s.observations.length})</summary><ul>${s.observations.map(line => `<li class="small">${esc(line)}</li>`).join("")}</ul></details>` : ""}
       ${rules}</div>`;
   }).join("");
-  return `<div class="card"><h3>Strategies and rules <span class="sub">· paper, fees incl.</span></h3>${rows}
-    <div class="mut small" style="margin-top:6px">±: 95% range. −top1% / −best: PnL without the top 1% of trades / the best wallet. Rules count trades after ${hhmm(S.froze)}; pass at ${S.need} tokens: range above 0 and both still positive.</div></div>`;
+  return `<div class="card"><h3>Strategies and rules <span class="sub">· paper, full history</span></h3>
+    <div class="filters" role="group" aria-label="Strategy filter">${controls}</div>${bookNote}${rows||'<div class="mut">No open positions</div>'}
+    ${selected!=="main"?'<div class="mut small">± 95% range · −top1% and −best exclude the top trades and the best wallet.</div>':""}</div>`;
 }
 
 function studies() {
   const R = S.studies || [];
-  if (!R.length) return "";
+  if (!R.length) return S.research ? `<div class="card mut small">${esc(S.research)}</div>` : "";
   const dot = {pass: "ok", fail: "bad", due: "warn"};
-  return `<div class="card"><h3>Studies and checks</h3>` + R.map(r => `<div class="row"><span class="main">
+  const toggle=R.length>5?`<button class="more-button" aria-expanded="${showAllStudies}" onclick="showAllStudies=!showAllStudies;render()">${showAllStudies?"Show fewer":"Show all "+R.length}</button>`:"";
+  return `<div class="card"><h3>Studies and checks</h3><div class="mut small">${esc(S.research)}</div>` + (showAllStudies?R:R.slice(0,5)).map(r => `<div class="row"><span class="main">
       <span class="one"><span class="dot ${dot[r.status] || ""}" style="${dot[r.status] ? "" : "background:var(--acc)"}"></span>${esc(r.title)}</span>
-      ${one(r.text, "mut small")}</span><span class="side">${mini(r.pct)}</span></div>`).join("") + `</div>`;
+      ${one(r.text, "mut small")}</span><span class="side">${mini(r.pct)}</span></div>`).join("") + toggle + `</div>`;
 }
 
 // server traffic / disk / memory as pills (dashboard header), amber above 80%, red above 95%
@@ -216,9 +281,9 @@ function openCard() {
   const by = {};
   O.forEach(p => by[p.group] = (by[p.group] || 0) + 1);
   const head = O.length + (O.length ? " · " + Object.keys(by).sort().map(k => `${k} ${by[k]}`).join(", ") : "");
-  return `<div class="card"><h3>Open positions <span class="sub">· ${esc(head)}</span></h3>` + (O.map(p => `<div class="row"><span class="main">
-       <span class="one"><b>${esc(p.group)}</b> · <a class="mono" href="https://gmgn.ai/sol/token/${esc(p.mint)}">${short(p.mint)}</a></span>
-       <span class="one mut small">wallet ${short(p.wallet)} · held ${dur(p.held_s)}</span></span>
+  return `<div class="card"><h3>Open positions <span class="sub">· paper · ${esc(head)}</span></h3>` + (O.map(p => `<div class="row"><span class="main">
+       <span class="one"><b>${esc(p.group)}</b> · <span class="mono">${token(p.mint)}</span></span>
+       <span class="one mut small">${/USDT$/.test(p.mint)?"":"wallet "+short(p.wallet)+" · "}held ${dur(p.held_s)}</span></span>
        <span class="side">${p.mult ? `<b class="${p.mult >= 1 ? "ok" : "bad"}">x${p.mult.toFixed(2)}</b>` : '<span class="mut">–</span>'}</span></div>`).join("")
      || '<span class="mut small">none</span>') + `</div>`;
 }
@@ -227,10 +292,11 @@ function home() {
   return `<div class="card"><div class="row"><span class="main"><span class="one">Kill switch
         <span class="pill ${S.kill ? "bad" : "ok"}">${S.kill ? "ON: entries blocked" : "off"}</span></span></span>
       <span class="side"><button class="act ${S.kill ? "" : "danger"}" onclick='action({action:"kill_toggle"},"${S.kill ? "Turn kill switch OFF?" : "Block all new entries?"}")'>${S.kill ? "Turn off" : "Stop entries"}</button></span></div></div>
-    ${gauges()}
+    ${liveCard()}
     ${strategies()}
-    ${openCard()}
+    ${gauges()}
     ${studies()}
+    ${openCard()}
     ${pipeline()}`;
 }
 
@@ -238,10 +304,10 @@ function trades() {
   const icon = {enter: "🟢", exit: "⚪", partial_exit: "◐"};
   const rows = (S.trades || []).map(d => `<div class="row">
      <span class="main"><span class="one">${icon[d.action] || "•"} <b>${esc(d.group)}</b> <span class="mut">${esc(d.action)} · ${esc(d.reason || "")}</span></span>
-       <span class="one mono mut">${d.mint ? `<a href="https://gmgn.ai/sol/token/${esc(d.mint)}">${short(d.mint)}</a>` : ""}</span></span>
+       <span class="one mono mut">${token(d.mint)}</span></span>
      <span class="side">${d.pnl_sol != null ? `<b class="${cls(d.pnl_sol)}">${sol(d.pnl_sol)}</b><br>` : ""}
        <span class="mut small">${d.roi != null ? pct(d.roi) + " · " : ""}${ago(d.ts)}</span></span></div>`).join("");
-  return `<div class="card"><h3>Trades <span class="sub">· latest</span></h3>${S.skips ? one(S.skips, "mut small") : ""}
+  return `<div class="card"><h3>Trades <span class="sub">· latest paper</span></h3>${S.skips ? one(S.skips, "mut small") : ""}
       ${rows || '<span class="mut small">no trades yet</span>'}</div>
     <div class="card"><h3>Autopilot</h3>${(S.events || []).map(e => `<div class="row"><span class="main">${one(e.what)}</span>
        <span class="side mut small">${ago(e.ts)}</span></div>`).join("") || '<span class="mut small">no events</span>'}</div>`;
@@ -268,7 +334,10 @@ function feeds() {
 function render() {
   nav();
   if (!S) return;
+  const focus=document.activeElement?.id;
   document.getElementById("view").innerHTML = ({home, trades, feeds})[tab]();
+  document.querySelectorAll("details[data-key]").forEach(e=>e.open=expanded.has(e.dataset.key));
+  if(focus)document.getElementById(focus)?.focus({preventScroll:true});
 }
 nav(); refresh(); setInterval(refresh, 5000);
 </script>
