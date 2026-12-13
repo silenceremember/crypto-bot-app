@@ -6,412 +6,242 @@
 <title>crypto-bot</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-:root{--bg:var(--tg-theme-bg-color,#fff);--fg:var(--tg-theme-text-color,#111);--mut:var(--tg-theme-hint-color,#888);
---card:var(--tg-theme-secondary-bg-color,#f2f2f5);--acc:var(--tg-theme-button-color,#2f7cf6);--accfg:var(--tg-theme-button-text-color,#fff);
---ok:#1a9a4a;--warn:#c98a12;--bad:#e5484d}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.4 -apple-system,system-ui,Segoe UI,sans-serif}
-nav{position:sticky;top:0;display:flex;background:var(--bg);border-bottom:1px solid var(--card);z-index:2}
-nav button{flex:1;padding:11px 4px;border:0;background:none;color:var(--mut);font:inherit;font-weight:600}
-nav button.on{color:var(--acc);box-shadow:inset 0 -2px 0 var(--acc)}
-main{padding:12px 12px 40px}
-.card{background:var(--card);border-radius:12px;padding:12px;margin-bottom:10px;overflow:hidden}
-h3{margin:0 0 8px;font-size:12px;color:var(--mut);font-weight:700;text-transform:uppercase;letter-spacing:.04em;
-white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-h3 .sub{text-transform:none;letter-spacing:0;font-weight:500}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.kpi{min-width:0}.kpi b{display:block;font-size:17px;white-space:nowrap}.kpi span{color:var(--mut);font-size:12px}
-.row{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--bg);min-width:0}
-.row:first-of-type{border-top:0}
-.row .main{flex:1;min-width:0}.row .side{flex:none;text-align:right;white-space:nowrap}
-.one{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mut{color:var(--mut)}.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}
-.small{font-size:12px}
-.mono{font-family:ui-monospace,Consolas,monospace;font-size:12px}
-.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--mut);margin-right:6px;vertical-align:1px}
-.dot.ok{background:var(--ok)}.dot.warn{background:var(--warn)}.dot.bad{background:var(--bad)}
-.step{display:flex;gap:10px;padding:8px 0;border-top:1px solid var(--bg)}.step:first-of-type{border-top:0}
-.step .n{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;
-background:var(--bg);color:var(--mut)}
-.step.done .n{background:var(--ok);color:#fff}.step.run .n{background:var(--acc);color:var(--accfg)}
-.step .main{flex:1;min-width:0}.step .t{font-weight:600}
-.bar{height:6px;background:var(--bg);border-radius:3px;margin:5px 0 3px;overflow:hidden}
-.bar>i{display:block;height:100%;background:var(--acc);border-radius:3px}
-.rv-sec{font-size:11px;font-weight:700;color:var(--mut);margin:10px 0 2px;text-transform:uppercase;letter-spacing:.04em}
-.rv{padding:7px 0 7px 10px;border-left:3px solid var(--bg);margin:3px 0}.rv .t{font-weight:600;min-width:0}
-.rv-head{display:flex;gap:8px;align-items:center;justify-content:space-between}
-.rv-collecting{border-left-color:var(--acc)}.rv-due{border-left-color:var(--warn)}.rv-due .bar>i{background:var(--warn)}
-.rv-pass{border-left-color:var(--ok)}.rv-pass .bar>i{background:var(--ok)}
-.rv-fail{border-left-color:var(--bad)}.rv-fail .bar>i{background:var(--bad)}
-.pill.warn{color:var(--warn)}
-.pill{display:inline-block;padding:1px 8px;border-radius:999px;font-size:11px;font-weight:600;background:var(--bg);color:var(--mut)}
-.pill.ok{color:var(--ok)}.pill.bad{color:#fff;background:var(--bad)}
-.gauges{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.gauges .pill{background:var(--card)}
-.st{padding:8px 0;border-top:1px solid var(--bg)}.st:first-of-type{border-top:0}
-.st-head{display:flex;align-items:baseline;gap:8px}.st-head .main{flex:1;min-width:0;font-weight:600}
-.st-head .side{flex:none;font-weight:700;font-size:15px}
-.rule{display:flex;align-items:center;gap:8px;padding:4px 0 4px 10px;border-left:3px solid var(--bg);margin:3px 0 0}
-.rule .main{flex:1;min-width:0}.rule .side{flex:none;text-align:right;white-space:nowrap}
-.rule-pass{border-left-color:var(--ok)}.rule-fail{border-left-color:var(--bad)}.rule-collecting{border-left-color:var(--acc)}
-.mini{display:inline-block;width:44px;height:5px;background:var(--bg);border-radius:3px;overflow:hidden;vertical-align:2px}
-.mini>i{display:block;height:100%;background:var(--acc)}
-.chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}.chips .pill{font-weight:500}
-button.act{border:0;border-radius:10px;padding:7px 12px;background:var(--acc);color:var(--accfg);font:inherit;font-weight:600;font-size:13px}
-button.danger{background:var(--bad);color:#fff}
-a{color:var(--acc);text-decoration:none}
-#err{display:none;background:var(--bad);color:#fff;padding:10px 12px}
+/* Shared shell. Portfolio charts keep their dark background in either theme. */
+:root, #portfolio {
+  color-scheme:dark;
+  --bg:#0a111c; --card:#101925; --soft:#19283b; --line:#273748;
+  --fg:#e8f0fb; --mut:#9aafc6; --acc:#83b6ff; --bar:#74abff;
+  --ok:#31d6a4; --warn:#f7c973; --bad:#ff8192;
+  --action:var(--acc); --danger:var(--bad); --strong:#0c1726;
+  --selected:#213b5b; --selected-line:#476e99; --selected-fg:#cee6ff;
+}
+@media (prefers-color-scheme:light) {
+  :root {
+    color-scheme:light;
+    --bg:#f1f5f9; --card:#fff; --soft:#edf2f8; --line:#dbe4ef;
+    --fg:#142339; --mut:#546982; --acc:#235bb8; --bar:#447cce;
+    --ok:#067057; --warn:#915804; --bad:#bc2c46;
+    --danger:#b82742; --strong:#fff;
+    --selected:#e1edff; --selected-line:#91b5ec; --selected-fg:#194f9f;
+  }
+}
+:root {
+  --radius:14px; --gap:12px; --pad:16px 18px;
+  --font:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+}
+*, *::before, *::after { box-sizing:border-box }
+body {
+  margin:0; color:var(--fg); background:var(--bg); font:14px/1.5 var(--font);
+  font-variant-numeric:tabular-nums;
+}
+main { max-width:1280px; margin:auto; padding:18px 24px 40px }
+a { color:var(--acc); text-decoration:none }
+a:hover { text-decoration:underline }
+:focus-visible { outline:2px solid var(--acc); outline-offset:2px }
+button {
+  background:var(--action); color:var(--strong); border:1px solid transparent;
+  border-radius:7px; padding:5px 11px; font:600 12px/1.45 var(--font);
+  font-variant-numeric:inherit; cursor:pointer; touch-action:manipulation;
+}
+nav { display:flex; align-items:center; max-width:100% }
+nav a, nav button {
+  font:600 13px/1.5 var(--font); white-space:nowrap; color:var(--mut);
+  background:none; border:none; border-radius:0;
+}
+nav .on { color:var(--acc); box-shadow:inset 0 -2px var(--acc) }
+nav a:hover, nav button:hover { color:var(--fg); text-decoration:none }
 
-:root{--surface:var(--tg-theme-section-bg-color,var(--bg))}
-body{font-variant-numeric:tabular-nums}
-.st-head .main,.st .more,.st .summary,.st .marks,.st details{white-space:normal;overflow-wrap:anywhere}
-.st-head .main{font-size:14px;line-height:1.35}
-.st-head .side{margin-left:auto}.st{padding:12px 0}
-.st .marks{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));line-height:1.7;margin-top:3px;column-gap:4px}.st .summary{margin-top:4px}
-.st summary,.more-button{font-size:12px;cursor:pointer;color:var(--tg-theme-link-color,var(--acc));margin-top:4px}
-.more-button{border:0;background:transparent;padding:8px 0;font-weight:600}
-.st .summary .mini{margin-right:6px;vertical-align:2px}
-.main-card h3{margin:0;white-space:normal}.main-card .side{font-size:14px}
-.main-card .real-pnl{font-size:22px;font-weight:700;line-height:1.4;margin-top:4px}
-.position{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding-top:9px;margin-top:8px;border-top:1px solid var(--bg)}
-.position .full{grid-column:span 2}.position b{font-size:14px}
-.main-card{border-left:3px solid var(--acc)}
-.live-top{display:flex;align-items:center;justify-content:space-between;gap:5px}
-.filters{display:flex;gap:4px;padding-bottom:8px}
-.filters button{font:inherit;font-weight:600;font-size:12px;border:0;padding:8px 3px;border-radius:8px;flex:1;background:var(--bg);color:var(--fg);cursor:pointer}
-.filters button[aria-pressed=true]{background:var(--acc);color:var(--accfg)}
-.row .main,.st-head .main{min-width:0}
-@media (max-width:380px){main{padding:9px}.card{padding:10px}.st-head .side{font-size:13px}}
+.card, .archive-section, .pf-card {
+  background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+  min-width:0; margin:0 0 var(--gap);
+}
+.card { padding:var(--pad); overflow-wrap:anywhere }
+h2, h3 {
+  font-size:13px; font-weight:700; letter-spacing:.03em; text-transform:uppercase;
+  color:var(--fg); margin:0 0 10px;
+}
+.sub { text-transform:none; letter-spacing:0; font-size:12px; font-weight:500; color:var(--mut) }
+.small { font-size:12px }
+.mono { font:12px/1.5 ui-monospace,Consolas,monospace }
+details summary { cursor:pointer }
+details ul { padding-left:19px; margin:6px 0 }
+.strats details, .st details, .marks { overflow-wrap:anywhere; line-height:1.65 }
+.strats summary, .st summary {
+  display:list-item; color:var(--acc); font-size:12px; font-weight:550; margin:4px 0 2px;
+}
+.strats details[open] > summary, .st details[open] > summary { color:var(--fg) }
+.older > summary, .archive-section > summary {
+  font-weight:600; color:var(--fg); display:list-item; list-style:inside disclosure-closed;
+}
+.older[open] > summary, .archive-section[open] > summary { list-style-type:disclosure-open }
 
-main{max-width:1280px;margin:auto}
-.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:4px}
-.filters button{line-height:1.35;white-space:normal;min-height:36px;font-size:12px}
-#view .st .summary{line-height:1.55}
-#view .rule{align-items:flex-start}
-#view .card .one{white-space:normal;overflow-wrap:anywhere}
-#view .chips .pill{max-width:100%;overflow-wrap:anywhere}
-#view .row .side{max-width:43%;white-space:normal;overflow-wrap:anywhere}
-#view .rule .side{max-width:40%;white-space:normal}
-#view .phase{font-weight:550;margin-top:3px}
-#view .card{border:1px solid color-mix(in srgb,var(--fg) 10%,transparent)}
-#view .st-head{gap:5px}
-#view .st-head .side{font-variant-numeric:tabular-nums}
-#view details.older>summary{cursor:pointer;line-height:1.6;font-weight:600}
-#view details.older[open]>summary{margin-bottom:10px}
-#view .gauges{margin-top:8px}
-#view .rule .mini{vertical-align:1px}
-#view #mini-warn{padding:9px 0}
-@media (max-width:360px){.filters{grid-template-columns:1fr 1fr}.st-head .main{font-size:13px}}
-@media (prefers-color-scheme:dark){
-  :root{--bg:var(--tg-theme-bg-color,#0c131d);--fg:var(--tg-theme-text-color,#e8f0fb);--mut:var(--tg-theme-hint-color,#9aafc6);--card:var(--tg-theme-secondary-bg-color,#141f2f);--ok:#31d6a4;--warn:#f7c973;--bad:#ea5268}
+.pill {
+  display:inline-block; max-width:100%; overflow-wrap:anywhere; padding:2px 8px; border-radius:999px;
+  font-size:12px; font-weight:600; color:var(--mut); background:var(--soft);
+}
+.pill:is(.ok,.bad,.warn) { background:color-mix(in srgb,currentColor 14%,transparent) }
+.dot {
+  display:inline-block; width:8px; height:8px; border-radius:50%;
+  color:var(--mut); background:currentColor; margin-right:6px; vertical-align:1px;
+}
+.ok { color:var(--ok) }
+.bad { color:var(--bad) }
+.warn { color:var(--warn) }
+.mut { color:var(--mut) }
+.acc { color:var(--acc) }
+.bar, .mini { background:var(--line); border-radius:999px; overflow:hidden; height:6px }
+.bar { margin:6px 0 3px }
+.mini { display:inline-block; width:64px; max-width:100%; margin:0; vertical-align:middle }
+.bar > i, .mini > i { display:block; height:100%; background:var(--bar); border-radius:inherit }
+.mini.ok > i, .rv-pass .bar > i { background:var(--ok) }
+.mini.bad > i, .rv-fail .bar > i { background:var(--bad) }
+.mini.warn > i, .rv-due .bar > i { background:var(--warn) }
+.mini.soft > i { background:var(--mut) }
+.strats .mini, .st .summary .mini { margin-right:6px }
+.strats .pill, .st .pill { font-size:11px; padding:1px 7px }
+.filters { display:flex; align-items:stretch; gap:4px; flex-wrap:wrap }
+.filters button, .studies-toggle, .more-button {
+  min-height:32px; color:var(--mut); background:var(--soft); padding:6px 12px;
+}
+.filters button[aria-pressed=true], #portfolio .pf-btn[aria-pressed=true] {
+  color:var(--selected-fg); background:var(--selected); border-color:var(--selected-line);
+}
+.filters button:hover, .studies-toggle:hover, .more-button:hover { color:var(--fg) }
+.studies-toggle, .more-button { margin-top:9px }
+.live, .main-card { border-left:3px solid var(--acc) }
+.section-top, .live-top, .live-line {
+  display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;
+}
+.section-top h2, .live-top h3 { margin:0 }
+.headline, .real-pnl { font-weight:700; font-size:23px; line-height:1.4 }
+@media (max-width:1080px) {
+  main { padding:12px 12px 36px }
+}
+@media (max-width:760px) {
+  :root { --pad:12px; --gap:10px }
+  .filters { display:grid; grid-template-columns:repeat(auto-fit,minmax(68px,1fr)); width:100% }
+  .filters button { min-height:36px; padding-inline:2px; white-space:normal }
+  .studies-toggle, .more-button { width:100%; min-height:36px }
+  .strats summary, .st summary { padding:4px 0 }
+}
+@media (max-width:380px) {
+  :root { --pad:10px }
+  main { padding-inline:9px }
+}
+@media (max-width:345px) {
+  .filters { grid-template-columns:repeat(2,minmax(0,1fr)) }
+}
+
+/* Always visible state. The only control is at the very end of the document. */
+#tabs { display:contents }
+#entry-state { display:inline-flex; align-items:center; justify-content:center; gap:5px; font-size:12px; font-weight:600 }
+#entry-state[data-state]::before { content:""; width:6px; height:6px; border-radius:50%; background:currentColor; flex:none }
+#entry-state[data-state=ok] { color:var(--ok) }
+#entry-state[data-state=bad] { color:var(--bad) }
+#entry-state[data-state=warn] { color:var(--warn) }
+nav #entry-state { margin:0 10px 0 6px; font-size:11px; line-height:1.2; text-align:center; max-width:110px }
+#entry-controls { max-width:1280px; margin:auto; padding:0 24px calc(38px + env(safe-area-inset-bottom)) }
+.entry-card {
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px;
+  border-top:1px solid var(--line); padding:22px 0 0;
+}
+.entry-card strong { color:var(--fg); font-size:14px }
+.entry-card p { margin:3px 0 0; color:var(--mut); font-size:13px }
+.entry-card [role=status] { color:var(--acc) }
+#entry-controls button {
+  min-height:42px; padding:8px 16px; font-size:13px; border-radius:9px;
+  color:var(--fg); background:var(--soft); border:1px solid var(--line);
+}
+#entry-action[data-intent=stop] { color:var(--bad); border-color:color-mix(in srgb,var(--bad) 50%,var(--line)); background:transparent }
+#entry-action[data-intent=resume] { color:var(--acc) }
+#entry-controls button:disabled { opacity:.65; cursor:wait }
+#entry-controls dialog {
+  border-radius:var(--radius); border:1px solid var(--line); background:var(--card); color:var(--fg);
+  max-width:min(410px,calc(100% - 28px)); padding:22px; box-shadow:0 18px 70px #0005;
+}
+#entry-controls dialog:not([open]) { display:none }
+#entry-controls dialog::backdrop { background:#050b16ab }
+#entry-controls dialog h2 { font-size:18px; text-transform:none; letter-spacing:0; margin:0 }
+#entry-controls dialog p { color:var(--mut); margin:9px 0 22px }
+#entry-controls form div { display:flex; justify-content:flex-end; flex-wrap:wrap; gap:12px }
+#entry-controls [value=confirm] { background:var(--danger); color:var(--strong); border-color:transparent }
+@media (max-width:1080px) {
+  #entry-controls { padding-inline:12px }
+}
+@media (max-width:760px) {
+  header #entry-state { grid-column:span 4; text-align:center; white-space:normal }
+  #entry-controls button { min-height:44px }
+}
+@media (max-width:380px) {
+  nav #entry-state { max-width:72px; margin-inline:4px 8px }
+  #entry-controls { padding-inline:9px }
+  #entry-controls dialog { padding:16px }
+  #entry-controls button { padding-inline:12px }
+}
+
+
+/* Telegram tab bar, lists and strategy summaries. */
+nav {
+  position:sticky; top:0; z-index:5; background:var(--card); border-bottom:1px solid var(--line);
+}
+nav button { flex:1; padding:11px 4px }
+#err { display:none; background:var(--bad); color:var(--strong); padding:10px 12px; overflow-wrap:anywhere }
+#mini-warn { padding:9px 0; overflow-wrap:anywhere }
+.gauges { display:flex; flex-wrap:wrap; gap:6px; margin:8px 0 10px }
+.chips { display:flex; gap:4px; flex-wrap:wrap; margin-top:3px }
+.chips .pill { font-weight:500; font-size:11px }
+.row, .step { display:flex; gap:10px; padding:8px 0; border-top:1px solid var(--line) }
+.row { align-items:center }
+.row:first-of-type, .step:first-of-type { border-top:0 }
+.main { flex:1; min-width:0 }
+.side { flex:none; text-align:right; max-width:43% }
+.one { display:block }
+.step .n {
+  flex:none; width:24px; height:24px; border-radius:50%; display:grid; place-items:center;
+  font-size:12px; font-weight:700; background:var(--soft); color:var(--mut);
+}
+.step.done .n { background:var(--ok); color:var(--strong) }
+.step.run .n { background:var(--action); color:var(--strong) }
+.step .t { font-weight:600 }
+.older[open] > summary { margin-bottom:10px }
+.older > .card:last-child { margin-bottom:0 }
+
+.st { padding:12px 0; border-top:1px solid var(--line) }
+.st:last-child { padding-bottom:0 }
+.st-head { display:flex; align-items:baseline; gap:6px }
+.st-head .main { font-weight:600; line-height:1.35 }
+.st-head .side { font-weight:700; font-size:15px }
+.st .marks {
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr));
+  margin-top:3px; column-gap:4px;
+}
+.st .summary { margin-top:4px; line-height:1.55 }
+.st .phase { font-weight:550; margin-top:3px }
+.rule { display:flex; gap:8px; padding:4px 0 4px 10px; border-left:3px solid var(--line); margin-top:3px }
+.rule .side { max-width:40% }
+.rule-pass { border-left-color:var(--ok) }
+.rule-fail { border-left-color:var(--bad) }
+.rule-collecting { border-left-color:var(--acc) }
+.filters { margin-bottom:8px }
+
+.real-pnl { margin-top:4px }
+.position {
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px;
+  padding-top:9px; margin-top:8px; border-top:1px solid var(--line);
+}
+.position .full { grid-column:span 2 }
+@media (max-width:380px) {
+  .st-head .side, .st-head .main { font-size:13px }
+  .mini { width:48px }
 }
 </style>
 </head>
 <body>
 <div id="err"></div>
-<nav id="tabs"></nav>
+<nav><div id="tabs"></div><span id="entry-state" role="status"></span></nav>
 <main id="view"><p class="mut">Loading…</p></main>
-<script>
-const tg = window.Telegram && Telegram.WebApp;
-if (tg) { tg.ready(); tg.expand(); }
-const TABS = [["home","Overview"],["trades","Trades"],["feeds","System"]];
-let tab = "home", S = null;
-
-const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const sol = x => x == null ? "–" : (x >= 0 ? "+" : "") + Number(x).toFixed(4);
-const pct = x => x == null ? "–" : (x >= 0 ? "+" : "") + (x * 100).toFixed(1) + "%";
-const ago = t => { if (!t) return "–"; const s = Date.now() / 1000 - t; return s < 90 ? Math.round(s) + "s" : s < 5400 ? Math.round(s / 60) + "m" : Math.round(s / 3600) + "h"; };
-const dur = s => s == null ? "–" : s < 90 ? Math.round(s) + "s" : s < 5400 ? Math.round(s / 60) + "m" : (s / 3600).toFixed(1) + "h";
-const short = m => m ? esc(m.slice(0, 4) + "…" + m.slice(-4)) : "";
-const cls = x => x == null ? "" : x > 0 ? "ok" : x < 0 ? "bad" : "";
-// one line, cut with an ellipsis; the full text on long press (title)
-const one = (t, c = "") => t ? `<span class="one ${c}" title="${esc(t)}">${esc(t)}</span>` : "";
-
-// Served from GitHub Pages (permanent address): the data API lives on cb-server behind a tunnel
-// whose address changes; the bot keeps it in tunnel.json of this repo. Served from the tunnel: same origin.
-const ON_PAGES = location.hostname.endsWith("github.io");
-let BASE = ON_PAGES ? null : "";
-async function timedFetch(url, options) {
-  const controller = new AbortController();
-  const id = setTimeout(()=>controller.abort(), 13000);
-  try { return await fetch(url, {...options,signal:controller.signal}); }
-  finally {clearTimeout(id);}
-}
-async function findBase() {
-  const owner = location.hostname.split(".")[0], repo = location.pathname.split("/")[1];
-  const r = await timedFetch(`https://api.github.com/repos/${owner}/${repo}/contents/tunnel.json?t=${Date.now()}`,
-                        {headers: {"Accept": "application/vnd.github.raw+json"}, cache: "no-store"});
-  if (!r.ok) throw new Error("Cannot read the bot address (GitHub " + r.status + ")");
-  BASE = (await r.json()).api.replace(/\/$/, "");
-}
-async function api(path, body, retried) {
-  if (BASE === null) await findBase();
-  let r;
-  try {
-    r = await timedFetch(BASE + path, {method: body ? "POST" : "GET", headers: {"X-Init-Data": tg ? tg.initData : "",
-                    "Content-Type": "application/json"}, body: body ? JSON.stringify(body) : undefined});
-  } catch (e) { r = null; }
-  // tunnel gone or moved: re-read the current address once, then retry
-  if (!body && (!r || [404, 502, 503, 530].includes(r.status)) && ON_PAGES && !retried) {
-    BASE = null;
-    return api(path, body, true);
-  }
-  if (!r) throw new Error("Bot is offline (server or tunnel down). Retrying…");
-  if (r.status === 401) throw new Error("Unauthorized: open this from your paired Telegram bot.");
-  if (!r.ok) throw new Error("HTTP " + r.status);
-  return r.json();
-}
-function showErr(e) { const b = document.getElementById("err"); b.style.display = e ? "block" : "none"; b.textContent = e || ""; }
-
-let busy = false;     // one poll at a time: a slow answer must not stack the next ones behind it
-function status() {
-  const warn=document.getElementById('mini-warn');
-  if(warn){
-    warn.textContent=S.warming?"Paper archive loading…":S.built && S.ts-S.built>60?"Paper data delayed · last successful refresh "+ago(S.built)+" ago":"";
-    warn.hidden=!warn.textContent;
-  }
-}
-async function refresh(force=false) {
-  if (busy || (document.hidden&&!force)) return;
-  busy = true;
-  try {
-    const data=await api('/api/state'+(!force&&S?.built?'?seen='+S.built:''));
-    const changed=!data.unchanged || S?.kill!==data.kill || !document.querySelector('#portfolio[data-built]')&&tab==='home';
-    S=data.unchanged?{...S,...data}:data;
-    showErr("");
-    if(changed)render();
-    status();
-  } catch(e){showErr(e.message);} finally{busy=false;}
-}
-const ask = t => new Promise(r => tg && tg.showConfirm ? tg.showConfirm(t, r) : r(confirm(t)));
-let changing=false;
-async function action(body, confirmText) {
-  if(changing)return;
-  changing=true;
-  try {
-    if(confirmText&&!(await ask(confirmText)))return;
-    if(tg?.HapticFeedback)tg.HapticFeedback.impactOccurred("light");
-    const result=await api("/api/action",body);
-    if(!result.ok)throw Error();
-    S.kill=result.kill;
-    render();
-  } catch(e){
-    await refresh(true);
-    showErr("Switch response not confirmed. Check current status before retrying.");
-  } finally {changing=false;}
-}
-
-function nav() {
-  document.getElementById("tabs").innerHTML = TABS.map(([k, t]) =>
-    `<button class="${k === tab ? "on" : ""}" onclick="tab='${k}';render();window.scrollTo(0,0)">${t}</button>`).join("");
-}
-
-function pipeline() {
-  const P = S.pipeline || {steps: []};
-  const steps = P.steps.map((s, i) => {
-    const c = s.running ? "run" : s.done ? "done" : "";
-    const pr = s.progress;
-    const bar = pr && pr.pct != null ? `<div class="bar"><i style="width:${pr.pct}%"></i></div>` : "";
-    return `<div class="step ${c}"><span class="n">${s.done && !s.running ? "✓" : i + 1}</span><div class="main">
-      <span class="one t">${esc(s.title)} ${s.running ? '<span class="pill ok">running</span>' : ""}</span>
-      ${one(s.detail, "mut small")}${bar}${pr ? one(pr.text, "mut small") : ""}</div></div>`;
-  }).join("");
-  const head = `autopilot <span class="${P.live ? "ok" : "bad"}">${P.live ? "live" : "not running"}</span>` +
-               (P.next_discover_s ? ` · next search ${dur(P.next_discover_s)}` : "");
-  return `<div class="card"><h3>Solana · Pipeline <span class="sub">· ${head}</span></h3>${steps}</div>`;
-}
-
-const stamp=t=>t?new Date(t*1000).toLocaleString('ru-RU',{timeZone:'Europe/Moscow',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}):"—";
-const perTrade = (m, ci) => m == null ? "" : `<span class="${cls(m)}">${pct(m)}</span><span class="mut"> ±${(ci * 100).toFixed(1)}</span>`;
-// "fail: interval, top 1%" (a frozen rule) or "250 trades · mean ...: plus too small to prove" (the filter's proof)
-const failLabel = v => v.startsWith("fail") ? v.slice(0, 24) : v.split(":").pop().trim().slice(0, 24);
-const mini = p => `<span class="mini"><i style="width:${Math.min(100, p || 0).toFixed(0)}%"></i></span>`;
-
-// strategies with their frozen rules right under them (dashboard "Strategies and rules")
-let scope = "main", showAllStudies = false;
-const expanded = new Set();
-document.addEventListener("toggle",e=>{
-  const k=e.target.dataset?.key;
-  if(k && e.target.isConnected) e.target.open ? expanded.add(k) : expanded.delete(k);
-},true);
-function token(mint) {
-  if (!mint) return "";
-  return !/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(mint) ? esc(mint)
-    : `<a href="https://gmgn.ai/sol/token/${esc(mint)}">${short(mint)}</a>`;
-}
-function liveCard() {
-  const x = S.live;
-  if (!x) return "";
-  if (x.net == null) return '<div class="card warn">Live · Journal unavailable</div>';
-  const pnl = Number(x.net);
-  const rows=x.positions.map(p=>`<div class="position"><div class="full"><b>${esc(p.symbol)}</b> · Short · ${esc(p.qty)} · ${esc(p.phase)}</div>
-      <div><span class="mut small">Entry</span><br><b>${esc(p.entry)}</b></div>
-      <div><span class="mut small">Stop</span><br><b>${esc(p.stop)}</b></div>
-      <div class="full small">Planned exit · ${esc(p.exit)} MSK</div></div>`).join("");
-  return `<section class="card main-card"><div class="live-top"><h3>Live · Binance USDⓈ-M · ${esc(x.name)}</h3>
-    <span class="pill ${x.status==="Running"?"ok":"warn"}">${esc(x.status)}</span></div>
-    <div class="real-pnl"><span class="${cls(pnl)}">${pnl>=0?"+":""}${pnl.toFixed(2)}</span> USDT</div>
-    <div class="mut small">Realized · ${x.closed} closed · all versions<br>Excludes open PnL and spot</div>
-    ${rows || '<p class="mut">No open short positions</p>'}
-    <div class="mut small" style="margin-top:7px">Journal · ${esc(x.time)} MSK</div></section>`;
-}
-
-function strategies() {
-  const L = S.strategies || [];
-  if (!L.length) return S.warming ? '<div class="card" style="opacity:.7">Building strategy cards after a restart...</div>' : "";
-  const missing=[...new Set(L.flatMap(s=>s.missing_books||[]))];
-  const bookNote=missing.length?`<div class="warn small">Paper · book unavailable for ${esc(missing.join(", "))}</div>`:"";
-  const isMain=s=>(s.priority??99)<99;
-  const nMain=L.filter(isMain).length;
-  const selected=scope==="main" && !nMain?"all":scope;
-  const past=L.filter(s=>s.archive).length;
-  const controls=[...(nMain?[["main","Main",nMain]]:[]),["open","Open",L.filter(s=>s.open).length],...(past?[["history","Past",past]]:[]),["all","All",L.length]]
-    .map(([k,label,n])=>`<button id="filter-${k}" aria-pressed="${selected===k}" onclick="scope='${k}';render()">${label} · ${n}</button>`).join("");
-  const rows = L.filter(s=>selected==="main"?isMain(s):selected==="open"?s.open:selected==="history"?s.archive:true).map(s => {
-    const rules = s.rules.map(r => {
-      const state = r.status === "pass" ? '<span class="pill ok">pass</span>'
-        : r.need && (r.status !== "fail" || (r.tokens || 0) < r.need)
-          ? `${mini(100 * (r.tokens || 0) / r.need)} <span class="mut small">${r.tokens || 0}/${r.need}</span>`
-        : `<span class="pill bad" title="${esc(r.verdict)}">${esc(failLabel(String(r.verdict)))}</span>`;
-      return `<div class="rule rule-${r.status}"><span class="main">${one(r.title, "small")}
-          <span class="one mut small"><b class="${cls(r.pnl_sol)}">${sol(r.pnl_sol)}</b> · ${r.n} trade${r.n===1?"":"s"}${r.mean != null ? " · " + perTrade(r.mean, r.ci) : ""}</span></span>
-        <span class="side">${state}</span></div>`;
-    }).join("");
-    const progress = `${mini(s.pct)} <span class="mut small" title="${esc(s.hint)}">${esc(s.hint)}</span>`;
-    const verdict = s.badge ? progress
-      : s.status === "fail" ? `<span class="pill bad" title="${esc(s.hint)}">${esc(s.label)}</span>`
-      : s.status === "pass" ? '<span class="pill ok">pass</span>' : progress;
-    const badgeColor = s.badge ? ({pass: "ok", fail: "bad", due: "warn"})[s.badge[0]] || "" : "";
-    const badge = s.badge ? ` <span class="pill ${badgeColor}">${esc(s.badge[1])}</span>` : "";
-    const pnl = s.currency ? s.pnl : s.pnl_sol;
-    const pnlText = s.basis==="Quotes" && pnl!=null ? "Quote "+sol(pnl)+" USDC" : s.currency && pnl != null ? `${pnl >= 0 ? "+" : ""}${pnl.toFixed(2)} ${esc(s.currency)}`
-      : s.closed ? sol(pnl)+(s.model?" units":" SOL") : "–";
-    const summary = `${s.since ? `since ${new Date(s.since*1000).toLocaleDateString("en-GB",{day:"2-digit",month:"short",timeZone:"Europe/Moscow"})} · ` : ""}${s.closed} trade${s.closed===1?"":"s"}`
-      + (s.tokens == null ? "" : ` · ${s.tokens} token${s.tokens===1?"":"s"} · win ${s.win_rate == null ? "–" : Math.round(s.win_rate * 100) + "%"}`)
-      + (s.open ? ` · <span style="color:var(--acc)">${s.open} open</span>` : "");
-    const stats = s.tokens == null ? "" : `<div class="one small">${perTrade(s.mean, s.ci) || "–"}<span class="mut">/trade · −top1%</span> <span class="${cls(s.ex_top)}">${sol(s.ex_top)}</span>
-        <span class="mut">· −best</span> <span class="${cls(s.ex_wallet)}">${sol(s.ex_wallet)}</span>${s.sim != null ? ` <span class="mut">· sim ${pct(s.sim)}</span>` : ""}</div>`;
-    const marks=s.open_marks?.length?`<div class="marks small" title="Open PnL · USDT">${s.open_marks.map(x=>`<span>${esc(x)}</span>`).join("")}</div>`:"";
-    const warning=s.warning?`<div class="warn small">${esc(s.warning)}</div>`:"";
-    const more=[s.hint,s.note].filter(Boolean).map(x=>`<div class="mut more small">${esc(x)}</div>`).join("");
-    const compact=isMain(s) || s.hint?.length>80;
-    const shortHint=String(s.hint||"").split(" · ")[0];
-    const mainProgress=compact && !s.label ? mini(s.pct)+" "+esc(shortHint) : verdict;
-    return `<div class="st"><div class="st-head"><span class="main">${esc(s.title)}</span>
-        <span class="side ${cls(pnl)}">${pnlText}</span></div>
-      <div class="summary small">${mainProgress}</div>
-      ${s.currency&&s.basis?'<div class="small mut phase">'+esc(s.basis==='Quotes'?'Indicative quotes · no realized profit':s.basis+' P&L')+'</div>':''}
-      <div class="summary mut small">${summary}${badge}</div>
-      ${warning}${marks}
-      ${compact || s.note ? `<details data-key="spec-${esc(s.key)}"><summary>Rules and sizing</summary>${more}${s.mean!=null?stats:""}</details>` : stats}
-      ${s.observations?.length ? `<details data-key="obs-${esc(s.key)}"><summary>Trade history (${s.observations.length})</summary><ul>${s.observations.map(line => `<li class="small">${esc(line)}</li>`).join("")}</ul></details>` : ""}
-      ${rules}</div>`;
-  }).join("");
-  return `<div class="card"><h3>Strategies and rules <span class="sub">· paper · total includes open P&amp;L</span></h3>
-    <div class="filters" role="group" aria-label="Strategy filter">${controls}</div>${bookNote}${rows||'<div class="mut">No open positions</div>'}
-    ${selected!=="main"?'<div class="mut small">± 95% range · −top1% and −best exclude the top trades and the best wallet.</div>':""}</div>`;
-}
-
-function studies() {
-  const R = S.studies || [];
-  if (!R.length) return S.research ? `<div class="card mut small">${esc(S.research)}</div>` : "";
-  const dot = {pass: "ok", fail: "bad", due: "warn"};
-  const toggle=R.length>5?`<button class="more-button" aria-expanded="${showAllStudies}" onclick="showAllStudies=!showAllStudies;render()">${showAllStudies?"Show fewer":"Show all "+R.length}</button>`:"";
-  return `<div class="card"><h3>Studies and checks</h3><div class="mut small">${esc(S.research)}</div>` + (showAllStudies?R:R.slice(0,5)).map(r => `<div class="row"><span class="main">
-      <span class="one"><span class="dot ${dot[r.status] || ""}" style="${dot[r.status] ? "" : "background:var(--acc)"}"></span>${esc(r.title)}</span>
-      ${one(r.text, "mut small")}</span><span class="side">${mini(r.pct)}</span></div>`).join("") + toggle + `</div>`;
-}
-
-// server traffic / disk / memory as pills (dashboard header), amber above 80%, red above 95%
-function gauges() {
-  const G = S.server || [];
-  const name = {traffic: "traffic", disk: "disk", memory: "mem"};
-  return `<div class="gauges">` + G.map(g => {
-    const c = g.pct > 95 ? "bad" : g.pct > 80 ? "warn" : "";
-    const size = g.key === "traffic" ? `${Math.round(g.have)} GB/${g.need / 1000} TB` : `${g.have.toFixed(1)}/${g.need.toFixed(1)} GB`;
-    return `<span class="pill ${c}" title="${esc(g.text)}">${name[g.key] || g.key} ${size}</span>`;
-  }).join("") + (S.tg ? "" : `<span class="pill warn">TG off</span>`) + `</div>`;
-}
-
-function openCard() {
-  const O = S.open || [];
-  const by = {};
-  O.forEach(p => by[p.group] = (by[p.group] || 0) + 1);
-  const head = O.length + (O.length ? " · " + Object.keys(by).sort().map(k => `${k} ${by[k]}`).join(", ") : "");
-  return `<div class="card"><h3>Legacy positions by run <span class="sub">· paper · ${esc(head)}</span></h3>` + (O.map(p => `<div class="row"><span class="main">
-       <span class="one"><b>${esc(p.group)}</b> · <span class="mono">${token(p.mint)}</span></span>
-       <span class="one mut small">${!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(p.mint)?"":"wallet "+short(p.wallet)+" · "}held ${dur(p.held_s)}</span></span>
-       <span class="side">${p.mult ? `<b class="${p.mult >= 1 ? "ok" : "bad"}">x${p.mult.toFixed(2)}</b>` : '<span class="mut">–</span>'}</span></div>`).join("")
-     || '<span class="mut small">none</span>') + `</div>`;
-}
-
-function home() {
-  return `<div class="card"><div class="row"><span class="main"><span class="one">Kill switch
-        <span class="pill ${S.kill ? "bad" : "ok"}">${S.kill ? "ON: entries blocked" : "off"}</span></span></span>
-      <span class="side"><button class="act ${S.kill ? "" : "danger"}" onclick='action({action:"kill_set",on:${!S.kill}},"${S.kill ? "Turn kill switch OFF?" : "Block all new entries?"}")'>${S.kill ? "Turn off" : "Stop entries"}</button></span></div></div>
-    <div id="portfolio"></div>${liveCard()}
-    <div id="mini-warn" class="warn small" hidden></div>
-    ${strategies()}
-    <details class="card older" data-key="paper-logs"><summary>Legacy paper · positions by run</summary>${openCard()}</details>
-    <details class="card older" data-key="research"><summary>Research · checks &amp; Solana pipeline</summary>${studies()}${pipeline()}</details>
-    ${gauges()}`;
-}
-
-function trades() {
-  const icon = {enter: "🟢", exit: "⚪", partial_exit: "◐"};
-  const rows = (S.trades || []).map(d => `<div class="row">
-     <span class="main"><span class="one">${icon[d.action] || "•"} <b>${esc(d.group)}</b> <span class="mut">${esc(d.action)} · ${esc(d.reason || "")}</span></span>
-       <span class="one mono mut">${token(d.mint)}</span></span>
-     <span class="side">${d.pnl != null ? `<b class="${cls(d.pnl)}">${sol(d.pnl)} ${esc(d.currency)}</b><br>` : ""}
-       <span class="mut small">${d.roi != null ? pct(d.roi) + " · " : ""}${stamp(d.ts)}</span></span></div>`).join("");
-  return `<div class="card"><h3>Trades <span class="sub">· paper · MSK</span></h3>${S.skips ? one(S.skips, "mut small") : ""}
-      ${rows || '<span class="mut small">no trades yet</span>'}</div>
-    <div class="card"><h3>Autopilot</h3>${(S.events || []).map(e => `<div class="row"><span class="main">${one(e.what)}</span>
-       <span class="side mut small">${ago(e.ts)}</span></div>`).join("") || '<span class="mut small">no events</span>'}</div>`;
-}
-
-// feeds grouped by family with their providers as chips; drained runs and retired providers hidden (dashboard rules)
-function feeds() {
-  const F = S.feeds || {families: []};
-  const fd = F.families.map(f => `<div class="row"><span class="main"><span class="one"><span class="dot ${f.state}"></span><b>${esc(f.name)}</b>
-       <span class="mut small">${f.events.toLocaleString()} events</span></span>
-       ${f.providers.length ? `<div class="chips">${f.providers.map(p => `<span class="pill"><span class="dot ${p.state}"></span>${esc(p.name)}</span>`).join("")}</div>` : ""}
-       ${f.error ? one((f.state === "warn" ? ago(f.err_ts) + ": " : "") + f.short, f.state + " small") : one(f.note, "mut small")}</span>
-     <span class="side mut small">${ago(f.ok_ts)}</span></div>`).join("");
-  const head = `${F.live} live` + (F.bad ? ` · <span class="bad">${F.bad} issue${F.bad===1?"":"s"}</span>` : "") + (F.warn ? ` · <span class="warn">${F.warn} with an error in 10 min</span>` : "");
-  const prov = S.providers.map(p => `<div class="row"><span class="main"><span class="one"><span class="dot ${p.state}"></span>${esc(p.name)}
-       ${p.public ? "<span class='mut small'>public</span>" : ""}${p.ws ? "" : " <span class='mut small'>no ws</span>"}</span>
-       ${p.error ? one(p.short, (p.state === "bad" ? "bad" : "warn") + " small") : ""}</span>
-     <span class="side small">${p.today.toLocaleString()}${p.budget ? `<span class="mut"> / ${Math.round(p.budget / 1000)}k</span><br>${mini(100 * p.today / p.budget)}` : ""}</span></div>`).join("");
-  return `${gauges()}<div class="card"><h3>Data feeds <span class="sub">· ${head}</span></h3>${fd || "<span class='mut small'>none yet</span>"}
-      ${F.quiet ? `<div class="mut small" style="margin-top:6px">${F.quiet} hidden: drained runs, retired providers, idle 1 h+</div>` : ""}</div>
-     <div class="card"><h3>RPC providers <span class="sub">· calls today</span></h3>${prov}</div>`;
-}
-
-function render() {
-  nav();
-  if (!S) return;
-  const focus=document.activeElement?.id;
-  const pf = document.getElementById("portfolio");
-  const view=document.getElementById('view');
-  if(pf && tab==='home'){
-    const tpl=document.createElement('template');
-    tpl.innerHTML=home();
-    const spot=tpl.content.querySelector('#portfolio');
-    while(pf.previousSibling)pf.previousSibling.remove();
-    while(pf.nextSibling)pf.nextSibling.remove();
-    while(spot.previousSibling)pf.before(spot.parentNode.firstChild);
-    while(spot.nextSibling)pf.after(spot.parentNode.lastChild);
-  }else{
-    view.innerHTML=({home,trades,feeds})[tab]();
-    if(tab==="home")window.mountPortfolio?.(document.getElementById("portfolio"),api);
-    else window.unmountPortfolio?.();
-  }
-  status();
-  document.querySelectorAll("details[data-key]").forEach(e=>e.open=expanded.has(e.dataset.key));
-  if(focus)document.getElementById(focus)?.focus({preventScroll:true});
-}
+<script>(()=>{const sheet=document.createElement('style');sheet.textContent="/* One live portfolio for the desktop and Telegram overview. */\n#portfolio{--p-line:var(--line);color:var(--fg);font-size:13px;line-height:1.45;\n  container:portfolio / inline-size;min-width:0;isolation:isolate}\n#portfolio[data-built]+.live,#portfolio[data-built]+.main-card{display:none}\n#portfolio .pf-card{overflow:hidden}\n#portfolio .pf-pad{padding:18px 20px}\n#portfolio [hidden]{display:none!important}\n#portfolio :is(.pf-up,.pf-down,.pf-neutral){font-style:normal}\n#portfolio .pf-up{color:var(--ok)}#portfolio .pf-down{color:var(--bad)}\n#portfolio .pf-blue{color:var(--acc)}#portfolio .pf-gold{color:var(--warn)}\n#portfolio .pf-mut,#portfolio small{color:var(--mut);font-size:12px}\n#portfolio strong{font-weight:650}#portfolio b{font-weight:620}\n#portfolio .pf-flex{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}\n#portfolio .pf-between{justify-content:space-between}\n#portfolio .pf-title{font-size:16px;font-weight:650;letter-spacing:-.25px}\n#portfolio .pf-kicker{font-size:11px;font-weight:650;letter-spacing:.085em;text-transform:uppercase;color:var(--mut)}\n#portfolio .pf-pip{background:currentColor;border-radius:50%;height:7px;width:7px;display:inline-block;margin-right:6px;vertical-align:1px}\n#portfolio button:focus-visible,#portfolio summary:focus-visible{outline-offset:-2px}\n#portfolio .pf-btn{color:var(--mut);background:none;padding:6px 10px;font-weight:550;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:6px}\n#portfolio .pf-btn:where(:hover){color:var(--fg);background:var(--soft)}\n#portfolio .pf-btn:disabled{opacity:.55}\n#portfolio .pf-tabs{display:flex;align-items:center;gap:3px;flex-wrap:wrap}\n#portfolio .pf-top{border-bottom:1px solid var(--line);min-height:44px;padding:8px 20px;background:#142032}\n#portfolio .pf-top .pf-btn{padding:4px 8px}\n#portfolio .pf-grid{display:grid;grid-template-columns: minmax(0, .92fr) minmax(0,1.3fr)}\n#portfolio .pf-grid>div{min-width:0}\n#portfolio .pf-summary{background:linear-gradient(115deg,#16263b 0%,var(--card) 85%)}\n#portfolio .pf-big{font-size:clamp(31px,4cqw,43px);line-height:1.12;font-weight:650;letter-spacing:-1.6px}\n#portfolio .pf-unit{font-size:15px;letter-spacing:.02em;color:var(--mut);font-weight:500;align-self:flex-end;margin-bottom:4px}\n#portfolio .pf-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px 10px}\n#portfolio .pf-stats b,#portfolio .pf-stats small{display:block;overflow-wrap:anywhere}\n#portfolio .pf-stats b{font-size:16px}\n#portfolio .pf-divider{height:1px;background:var(--line);margin:14px 0}\n#portfolio .pf-plot{border-left:1px solid var(--line);padding:15px 20px 10px}\n#portfolio .pf-equity{position:relative;touch-action:pan-y;height:137px;margin-top:3px;font-size:11px}\n#portfolio .pf-equity svg{overflow:visible}\n#portfolio .pf-tip{position:absolute;background:#21354e;color:#eef6ff;font-size:12px;top:2px;border:1px solid #395678;padding:4px 7px;border-radius:6px;pointer-events:none;white-space:nowrap}\n#portfolio .pf-warn{padding:10px 18px;font-size:12px;background:#382d1c;color:#ffd999;border-top:1px solid #52402c;overflow-wrap:anywhere}\n#portfolio details.pf-info{border-top:1px solid var(--line);font-size:12px;padding:0 20px}\n#portfolio .pf-info summary{font-weight:550;cursor:pointer;list-style:inside disclosure-closed;display:list-item;padding:10px 0;color:var(--acc)}\n#portfolio .pf-info[open] summary{list-style-type:disclosure-open}\n#portfolio .pf-info>div{padding-bottom:12px}\n#portfolio .pf-tick{padding:10px 18px;border-bottom:1px solid var(--line);overflow:auto;scrollbar-width:thin}\n#portfolio .pf-tick .pf-tabs{flex-wrap:nowrap}\n#portfolio .pf-tick .pf-btn{gap:8px;padding:8px 12px}\n#portfolio .pf-tick .pf-btn:not([aria-pressed=true]){background:var(--soft)}\n#portfolio .pf-name{font-weight:650;font-size:23px;letter-spacing:-.5px}\n#portfolio .pf-tag{font-size:11px;font-weight:650;letter-spacing:.04em;border-radius:4px;padding:3px 6px;background:#27384b}\n#portfolio .pf-short{color:#ffa3b2;background:#412434}\n#portfolio .pf-deal{display:grid;grid-template-columns:minmax(0,1fr) 292px}\n#portfolio .pf-deal>*{min-width:0}\n#portfolio .pf-room{padding:14px 18px 8px}\n#portfolio .pf-side{padding:18px;background:#142031;border-left:1px solid var(--line)}\n#portfolio .pf-row{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:4px 0}\n#portfolio .pf-row>span:first-child{color:var(--mut);font-size:12px}\n#portfolio .pf-row b{text-align:right;font-size:13px}\n#portfolio .pf-number{font-size:26px;font-weight:630;letter-spacing:-.55px;line-height:1.4}\n#portfolio .pf-progress{height:4px;border-radius:3px;background:#293b51;margin:8px 0}\n#portfolio .pf-progress>span{display:block;height:100%;border-radius:3px;background:var(--acc)}\n#portfolio .pf-trail{border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:16px 20px;gap:12px}\n#portfolio .pf-trail>div{padding-left:12px;border-left:2px solid #415976}\n#portfolio .pf-trail b{font-size:15px;display:block}\n#portfolio .pf-span{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}\n#portfolio .pf-calendar{display:flex;flex-direction:column;gap:0;margin-top:10px}\n#portfolio .pf-event{display:grid;align-items:center;grid-template-columns:96px 70px 1fr auto;gap:8px;padding:12px 0;border-top:1px solid var(--line)}\n#portfolio .pf-event>div>*{display:block}\n#portfolio .pf-ledger{width:100%;border-collapse:collapse;line-height:1.4;margin-top:10px}\n#portfolio .pf-ledger :is(td,th){border:0;border-top:1px solid var(--line);padding:10px 5px;text-align:right;font-size:12px;color:inherit;white-space:nowrap}\n#portfolio .pf-ledger th{color:var(--mut);font-weight:500;background:none}\n#portfolio .pf-ledger tr>:first-child{text-align:left;padding-left:0}\n#portfolio .pf-ledger tr>:last-child{padding-right:0}\n#portfolio .pf-ledger .pf-btn{padding:0 0 2px;color:var(--acc);font-size:13px}\n#portfolio .pf-ledger tr:hover{background:#1b2b3f}\n#portfolio .pf-note{font-size:12px;line-height:1.5;color:var(--mut)}\n#portfolio .pf-empty{color:var(--mut);padding:32px 12px;text-align:center}\n#portfolio :is([id=pf-deal],[id=pf-journal],[id=pf-agenda]){scroll-margin-top:70px}\n@container portfolio (max-width:980px){\n  #portfolio .pf-span,#portfolio .pf-deal{grid-template-columns:100%}\n  #portfolio .pf-span{gap:0}\n  #portfolio .pf-side{border-top:1px solid var(--line);border-left:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}\n  #portfolio .pf-side>.pf-divider{display:none}\n}\n@container portfolio (max-width:800px){\n  #portfolio .pf-grid{grid-template-columns:100%}\n  #portfolio .pf-plot{border-left:none;border-top:1px solid var(--line)}\n  #portfolio .pf-trail{grid-template-columns:1fr 1fr}\n}\n@container portfolio (max-width:540px){\n  #portfolio .pf-pad,#portfolio .pf-side,#portfolio .pf-trail,#portfolio .pf-plot{padding:13px}\n  #portfolio .pf-top{padding:8px 12px;gap:3px}\n  #portfolio .pf-top .pf-btn{padding:4px 6px}\n  #portfolio .pf-btn{padding:6px 8px}\n  #portfolio .pf-equity{height:125px}\n  #portfolio .pf-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}\n  #portfolio .pf-stats b,#portfolio .pf-trail b{font-size:14px}\n  #portfolio .pf-side{display:block}#portfolio .pf-side>.pf-divider{display:block}\n  #portfolio .pf-name{font-size:20px}\n  #portfolio .pf-tick{padding:8px}\n  #portfolio .pf-tick .pf-tabs{flex-wrap:wrap;gap:4px;max-height:116px;overflow:auto}\n  #portfolio .pf-tick .pf-btn{padding:8px 5px;flex:1 0 42%;gap:6px}\n  #portfolio .pf-top .pf-flex{justify-content:space-between;width:100%}\n  #portfolio .pf-room{padding:12px 9px 5px}\n  #portfolio details.pf-info{padding:0 13px}\n  #portfolio .pf-event{grid-template-columns:1fr auto;gap:4px 8px}\n  #portfolio .pf-event>div:nth-child(even){text-align:right}\n  #portfolio .pf-ledger th,#portfolio .pf-ledger td{padding:9px 2px;font-size:11px}\n  #portfolio .pf-ledger .pf-btn{font-size:12px}\n  #portfolio .pf-tag{font-size:10px}\n  #portfolio .pf-subhide{display:none}\n}\n@container portfolio (max-width:345px){\n  #portfolio .pf-btn{padding:6px}\n  #portfolio .pf-event{font-size:12px}\n  #portfolio .pf-note,#portfolio small,#portfolio .pf-mut{font-size:11px}\n  #portfolio .pf-top .pf-btn{padding:4px}\n  #portfolio .pf-ledger .pf-extracol{display:none}\n}\n";document.head.appendChild(sheet)})();
 (()=>{
-const sheet=document.createElement('style');sheet.textContent="/* One live portfolio for the desktop and Telegram overview. */\n#portfolio{--p-bg:#101925;--p-line:#273748;--p-fg:#e8f0fb;--p-mut:#9aafc6;--p-blue:#83b6ff;--p-green:#31d6a4;--p-red:#ff8192;--p-gold:#f7c973;\n  color:var(--p-fg);font:13px/1.45 -apple-system,BlinkMacSystemFont,\"Segoe UI\",system-ui,sans-serif;font-variant-numeric:tabular-nums;\n  container:portfolio / inline-size;min-width:0;isolation:isolate}\n#portfolio[data-built]+.live,#portfolio[data-built]+.main-card{display:none}\n#portfolio .pf-card{background:var(--p-bg);border-radius:14px;border:1px solid var(--p-line);overflow:hidden;margin-bottom:12px;min-width:0}\n#portfolio .pf-pad{padding:18px 20px}\n#portfolio *{box-sizing:border-box}\n#portfolio [hidden]{display:none!important}\n#portfolio :is(.pf-up,.pf-down,.pf-neutral){font-style:normal}\n#portfolio .pf-up{color:var(--p-green)}#portfolio .pf-down{color:var(--p-red)}\n#portfolio .pf-blue{color:var(--p-blue)}#portfolio .pf-gold{color:var(--p-gold)}\n#portfolio .pf-mut,#portfolio small{color:var(--p-mut);font-size:12px}\n#portfolio strong{font-weight:650}#portfolio b{font-weight:620}\n#portfolio .pf-flex{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}\n#portfolio .pf-between{justify-content:space-between}\n#portfolio .pf-title{font-size:16px;font-weight:650;letter-spacing:-.25px}\n#portfolio .pf-kicker{font-size:11px;font-weight:650;letter-spacing:.085em;text-transform:uppercase;color:var(--p-mut)}\n#portfolio .pf-pip{background:currentColor;border-radius:50%;height:7px;width:7px;display:inline-block;margin-right:6px;vertical-align:1px}\n#portfolio button{cursor:pointer;touch-action:manipulation}\n#portfolio button:focus-visible,#portfolio summary:focus-visible{outline:2px solid var(--p-blue);outline-offset:-2px}\n#portfolio .pf-btn{color:var(--p-mut);border:1px solid transparent;border-radius:7px;background:none;padding:6px 10px;font:inherit;font-weight:550;font-size:12px;line-height:1.45;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:6px}\n#portfolio .pf-btn:hover{color:white;background:#1a293b}\n#portfolio .pf-btn[aria-pressed=true]{color:#cee6ff;background:#213b5b;border-color:#345376}\n#portfolio .pf-btn:disabled{opacity:.55}\n#portfolio .pf-tabs{display:flex;align-items:center;gap:3px;flex-wrap:wrap}\n#portfolio .pf-top{border-bottom:1px solid var(--p-line);min-height:44px;padding:8px 20px;background:#142032}\n#portfolio .pf-top .pf-btn{padding:4px 8px}\n#portfolio .pf-grid{display:grid;grid-template-columns: minmax(0, .92fr) minmax(0,1.3fr)}\n#portfolio .pf-grid>div{min-width:0}\n#portfolio .pf-summary{background:linear-gradient(115deg,#16263b 0%,var(--p-bg) 85%)}\n#portfolio .pf-big{font-size:clamp(31px,4cqw,43px);line-height:1.12;font-weight:650;letter-spacing:-1.6px}\n#portfolio .pf-unit{font-size:15px;letter-spacing:.02em;color:var(--p-mut);font-weight:500;align-self:flex-end;margin-bottom:4px}\n#portfolio .pf-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px 10px}\n#portfolio .pf-stats b,#portfolio .pf-stats small{display:block;overflow-wrap:anywhere}\n#portfolio .pf-stats b{font-size:16px}\n#portfolio .pf-divider{height:1px;background:var(--p-line);margin:14px 0}\n#portfolio .pf-plot{border-left:1px solid var(--p-line);padding:15px 20px 10px}\n#portfolio .pf-equity{position:relative;touch-action:pan-y;height:137px;margin-top:3px;font-size:11px}\n#portfolio .pf-equity svg{overflow:visible}\n#portfolio .pf-tip{position:absolute;background:#21354e;color:#eef6ff;font-size:12px;top:2px;border:1px solid #395678;padding:4px 7px;border-radius:6px;pointer-events:none;white-space:nowrap}\n#portfolio .pf-warn{padding:10px 18px;font-size:12px;background:#382d1c;color:#ffd999;border-top:1px solid #52402c;overflow-wrap:anywhere}\n#portfolio details.pf-info{border-top:1px solid var(--p-line);font-size:12px;padding:0 20px}\n#portfolio .pf-info summary{font-weight:550;cursor:pointer;list-style:inside disclosure-closed;display:list-item;padding:10px 0;color:var(--p-blue)}\n#portfolio .pf-info[open] summary{list-style-type:disclosure-open}\n#portfolio .pf-info>div{padding-bottom:12px}\n#portfolio .pf-tick{padding:10px 18px;border-bottom:1px solid var(--p-line);overflow:auto;scrollbar-width:thin}\n#portfolio .pf-tick .pf-tabs{flex-wrap:nowrap}\n#portfolio .pf-tick .pf-btn{background:#152234;gap:8px;padding:8px 12px}\n#portfolio .pf-tick .pf-btn[aria-pressed=true]{background:#223c59;border-color:#476e99}\n#portfolio .pf-name{font-weight:650;font-size:23px;letter-spacing:-.5px}\n#portfolio .pf-tag{font-size:11px;font-weight:650;letter-spacing:.04em;border-radius:4px;padding:3px 6px;background:#27384b}\n#portfolio .pf-short{color:#ffa3b2;background:#412434}\n#portfolio .pf-deal{display:grid;grid-template-columns:minmax(0,1fr) 292px}\n#portfolio .pf-deal>*{min-width:0}\n#portfolio .pf-room{padding:14px 18px 8px}\n#portfolio .pf-side{padding:18px;background:#142031;border-left:1px solid var(--p-line)}\n#portfolio .pf-row{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:4px 0}\n#portfolio .pf-row>span:first-child{color:var(--p-mut);font-size:12px}\n#portfolio .pf-row b{text-align:right;font-size:13px}\n#portfolio .pf-number{font-size:26px;font-weight:630;letter-spacing:-.55px;line-height:1.4}\n#portfolio .pf-progress{height:4px;border-radius:3px;background:#293b51;margin:8px 0}\n#portfolio .pf-progress>span{display:block;height:100%;border-radius:3px;background:var(--p-blue)}\n#portfolio .pf-trail{border-top:1px solid var(--p-line);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:16px 20px;gap:12px}\n#portfolio .pf-trail>div{padding-left:12px;border-left:2px solid #415976}\n#portfolio .pf-trail b{font-size:15px;display:block}\n#portfolio .pf-span{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}\n#portfolio .pf-calendar{display:flex;flex-direction:column;gap:0;margin-top:10px}\n#portfolio .pf-event{display:grid;align-items:center;grid-template-columns:96px 70px 1fr auto;gap:8px;padding:12px 0;border-top:1px solid var(--p-line)}\n#portfolio .pf-event>div>*{display:block}\n#portfolio .pf-ledger{width:100%;border-collapse:collapse;line-height:1.4;margin-top:10px}\n#portfolio .pf-ledger :is(td,th){border:0;border-top:1px solid var(--p-line);padding:10px 5px;text-align:right;font-size:12px;color:inherit;white-space:nowrap}\n#portfolio .pf-ledger th{color:var(--p-mut);font-weight:500;background:none}\n#portfolio .pf-ledger tr>:first-child{text-align:left;padding-left:0}\n#portfolio .pf-ledger tr>:last-child{padding-right:0}\n#portfolio .pf-ledger .pf-btn{padding:0 0 2px;color:var(--p-blue);font-size:13px}\n#portfolio .pf-ledger tr:hover{background:#1b2b3f}\n#portfolio .pf-note{font-size:12px;line-height:1.5;color:var(--p-mut)}\n#portfolio .pf-empty{color:var(--p-mut);padding:32px 12px;text-align:center}\n#portfolio :is([id=pf-deal],[id=pf-journal],[id=pf-agenda]){scroll-margin-top:70px}\n@container portfolio (max-width:980px){\n  #portfolio .pf-span,#portfolio .pf-deal{grid-template-columns:100%}\n  #portfolio .pf-span{gap:0}\n  #portfolio .pf-side{border-top:1px solid var(--p-line);border-left:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}\n  #portfolio .pf-side>.pf-divider{display:none}\n}\n@container portfolio (max-width:800px){\n  #portfolio .pf-grid{grid-template-columns:100%}\n  #portfolio .pf-plot{border-left:none;border-top:1px solid var(--p-line)}\n  #portfolio .pf-trail{grid-template-columns:1fr 1fr}\n}\n@container portfolio (max-width:540px){\n  #portfolio .pf-pad,#portfolio .pf-side,#portfolio .pf-trail,#portfolio .pf-plot{padding:13px}\n  #portfolio .pf-top{padding:8px 12px;gap:3px}\n  #portfolio .pf-top .pf-btn{padding:4px 6px}\n  #portfolio .pf-btn{padding:6px 8px}\n  #portfolio .pf-equity{height:125px}\n  #portfolio .pf-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}\n  #portfolio .pf-stats b,#portfolio .pf-trail b{font-size:14px}\n  #portfolio .pf-side{display:block}#portfolio .pf-side>.pf-divider{display:block}\n  #portfolio .pf-name{font-size:20px}\n  #portfolio .pf-tick{padding:8px}\n  #portfolio .pf-tick .pf-tabs{flex-wrap:wrap;gap:4px;max-height:116px;overflow:auto}\n  #portfolio .pf-tick .pf-btn{padding:8px 5px;flex:1 0 42%;gap:6px}\n  #portfolio .pf-top .pf-flex{justify-content:space-between;width:100%}\n  #portfolio .pf-room{padding:12px 9px 5px}\n  #portfolio details.pf-info{padding:0 13px}\n  #portfolio .pf-event{grid-template-columns:1fr auto;gap:4px 8px}\n  #portfolio .pf-event>div:nth-child(even){text-align:right}\n  #portfolio .pf-ledger th,#portfolio .pf-ledger td{padding:9px 2px;font-size:11px}\n  #portfolio .pf-ledger .pf-btn{font-size:12px}\n  #portfolio .pf-tag{font-size:10px}\n  #portfolio .pf-subhide{display:none}\n}\n@container portfolio (max-width:345px){\n  #portfolio .pf-btn{padding:6px}\n  #portfolio .pf-event{font-size:12px}\n  #portfolio .pf-note,#portfolio small,#portfolio .pf-mut{font-size:11px}\n  #portfolio .pf-top .pf-btn{padding:4px}\n  #portfolio .pf-ledger .pf-extracol{display:none}\n}\n";document.head.appendChild(sheet);
 // Binance futures candles. Timestamps are Unix seconds. Bucket boundaries are UTC like Binance.
 (() => {
   'use strict';
@@ -1191,8 +1021,449 @@ const sheet=document.createElement('style');sheet.textContent="/* One live portf
 })();
 
 })();
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh(true)});
-nav(); refresh(); setInterval(refresh, 5000);
-</script>
+(()=>{
+// Shared by the loopback dashboard and the authenticated Telegram client.
+async function timedFetch(url, options = {}) {
+  const controller = new AbortController();
+  const id = setTimeout(() => controller.abort(), 13000);
+  try {
+    return await fetch(url, {cache: "no-store", ...options, signal: controller.signal});
+  } finally {
+    clearTimeout(id);
+  }
+}
+
+function pollVisible(read) {
+  let busy = false;
+  async function run(force) {
+    if (busy || document.hidden) return;
+    busy = true;
+    try {
+      await read(force);
+    } finally {
+      busy = false;
+    }
+  }
+  document.addEventListener("visibilitychange", () => run(true));
+  setInterval(() => run(false), 5000);
+  return () => run(true);
+}
+
+// Leave the chart mounted on refresh so its zoom, cursor and focus survive.
+function replaceView(view, next, api) {
+  const portfolio = view.querySelector("#portfolio");
+  if (portfolio && next.firstElementChild?.id === "portfolio") {
+    while (portfolio.nextSibling) portfolio.nextSibling.remove();
+    portfolio.after(...Array.from(next.children).slice(1));
+  } else {
+    if (portfolio) window.unmountPortfolio?.();
+    view.replaceChildren(...next.childNodes);
+    const node = view.querySelector("#portfolio");
+    if (node) window.mountPortfolio?.(node, api);
+  }
+}
+
+function entrySwitch(api, submit) {
+  const status = document.getElementById("entry-state");
+  const footer = document.createElement("footer");
+  footer.id = "entry-controls";
+  footer.hidden = true;
+  footer.innerHTML = `
+    <div class="entry-card">
+      <div><strong>Kill switch</strong>
+        <p>Controls new entries only. Open positions keep their stops and exit rules.</p>
+        <p role="status" hidden></p>
+      </div>
+      <button type="button" id="entry-action" disabled></button>
+    </div>
+    <dialog aria-labelledby="entry-question" aria-describedby="entry-detail">
+      <form method="dialog">
+        <h2 id="entry-question"></h2>
+        <p id="entry-detail"></p>
+        <div>
+          <button type="submit" value="cancel" autofocus>Cancel</button>
+          <button type="submit" value="confirm"></button>
+        </div>
+      </form>
+    </dialog>`;
+  document.body.append(footer);
+  const action = footer.querySelector("#entry-action");
+  const feedback = footer.querySelector("[role=status]");
+  const dialog = footer.querySelector("dialog");
+  const confirmButton = dialog.querySelector("[value=confirm]");
+  let blocked, changing = false, revision = 0;
+
+  function message(text) {
+    feedback.textContent = text;
+    feedback.hidden = !text;
+  }
+
+  function paint(value) {
+    const known = typeof value === "boolean";
+    blocked = known ? value : undefined;
+    status.textContent = !known ? "Switch unknown" : blocked ? "Entries blocked" : "Kill switch off";
+    status.dataset.state = !known ? "warn" : blocked ? "bad" : "ok";
+    if (known) footer.hidden = false;
+    action.disabled = changing;
+    action.textContent = changing ? "Checking…" : !known ? "Check status" : blocked ? "Resume entries" : "Stop entries";
+    action.dataset.intent = !known ? "check" : blocked ? "resume" : "stop";
+  }
+
+  function ask(desired) {
+    const title = desired ? "Block new entries?" : "Resume new entries?";
+    const detail = desired
+      ? "The bot will stop opening positions. Existing positions will stay open under their current exit rules."
+      : "The bot can open real positions again on eligible signals. All other risk checks still apply.";
+    if (!dialog.showModal) return Promise.resolve(window.confirm(title + "\n\n" + detail));
+    dialog.querySelector("h2").textContent = title;
+    dialog.querySelector("p").textContent = detail;
+    confirmButton.textContent = desired ? "Block entries" : "Resume entries";
+    dialog.returnValue = "";
+    return new Promise(resolve => {
+      dialog.addEventListener("close", () => resolve(dialog.returnValue === "confirm"), {once: true});
+      dialog.showModal();
+    });
+  }
+
+  async function read() {
+    const result = await api("/api/pulse");
+    if (typeof result.kill !== "boolean") throw Error("Switch status unavailable");
+    return result.kill;
+  }
+
+  action.addEventListener("click", async () => {
+    if (changing) return;
+    const previous = blocked;
+    changing = true;
+    revision++;
+    action.disabled = true;
+    message("");
+    try {
+      if (previous === undefined) {
+        blocked = await read();
+        return;
+      }
+      const desired = !previous;
+      if (!await ask(desired)) return;
+      paint(previous);
+      // A different client may have acted while the dialog was open.
+      blocked = await read();
+      if (blocked === desired) {
+        message("Already updated by another client.");
+        return;
+      }
+      const result = await submit(desired);
+      if (!result.ok || result.kill !== desired) throw Error("Unconfirmed switch");
+      blocked = desired;
+      message(desired ? "New entries blocked." : "Entry block lifted.");
+    } catch {
+      // A timed-out POST might already have succeeded. Only retry a read.
+      blocked = await read().catch(() => undefined);
+      message(blocked === undefined ? "Status unavailable. Check your connection." :
+        "Response not confirmed. Current status checked with the server.");
+    } finally {
+      revision++;
+      changing = false;
+      paint(blocked);
+    }
+  });
+
+  return {
+    get revision() { return revision; },
+    observe(value, at) {
+      // Ignore a slow poll started before a change, including one that failed.
+      if (at !== revision || changing) return;
+      if (blocked !== value) message("");
+      paint(value);
+    },
+  };
+}
+
+;
+const tg = window.Telegram && Telegram.WebApp;
+if (tg) { tg.ready(); tg.expand(); }
+const TABS = [["home","Overview"],["trades","Trades"],["feeds","System"]];
+let tab = "home", S = null;
+
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const sol = x => x == null ? "–" : (x >= 0 ? "+" : "") + Number(x).toFixed(4);
+const pct = x => x == null ? "–" : (x >= 0 ? "+" : "") + (x * 100).toFixed(1) + "%";
+const ago = t => { if (!t) return "–"; const s = Date.now() / 1000 - t; return s < 90 ? Math.round(s) + "s" : s < 5400 ? Math.round(s / 60) + "m" : Math.round(s / 3600) + "h"; };
+const dur = s => s == null ? "–" : s < 90 ? Math.round(s) + "s" : s < 5400 ? Math.round(s / 60) + "m" : (s / 3600).toFixed(1) + "h";
+const short = m => m ? esc(m.slice(0, 4) + "…" + m.slice(-4)) : "";
+const cls = x => x == null ? "" : x > 0 ? "ok" : x < 0 ? "bad" : "";
+// one line, cut with an ellipsis; the full text on long press (title)
+const one = (t, c = "") => t ? `<span class="one ${c}" title="${esc(t)}">${esc(t)}</span>` : "";
+
+// Served from GitHub Pages (permanent address): the data API lives on cb-server behind a tunnel
+// whose address changes; the bot keeps it in tunnel.json of this repo. Served from the tunnel: same origin.
+const ON_PAGES = location.hostname.endsWith("github.io");
+let BASE = ON_PAGES ? null : "";
+async function findBase() {
+  const owner = location.hostname.split(".")[0], repo = location.pathname.split("/")[1];
+  const r = await timedFetch(`https://api.github.com/repos/${owner}/${repo}/contents/tunnel.json?t=${Date.now()}`,
+                        {headers: {"Accept": "application/vnd.github.raw+json"}, cache: "no-store"});
+  if (!r.ok) throw new Error("Cannot read the bot address (GitHub " + r.status + ")");
+  BASE = (await r.json()).api.replace(/\/$/, "");
+}
+async function api(path, body, retried) {
+  if (BASE === null) await findBase();
+  let r;
+  try {
+    r = await timedFetch(BASE + path, {method: body ? "POST" : "GET", headers: {"X-Init-Data": tg ? tg.initData : "",
+                    "Content-Type": "application/json"}, body: body ? JSON.stringify(body) : undefined});
+  } catch (e) { r = null; }
+  // tunnel gone or moved: re-read the current address once, then retry
+  if (!body && (!r || [404, 502, 503, 530].includes(r.status)) && ON_PAGES && !retried) {
+    BASE = null;
+    return api(path, body, true);
+  }
+  if (!r) throw new Error("Bot is offline (server or tunnel down). Retrying…");
+  if (r.status === 401) throw new Error("Unauthorized: open this from your paired Telegram bot.");
+  if (!r.ok) throw new Error("HTTP " + r.status);
+  return r.json();
+}
+function showErr(e) { const b = document.getElementById("err"); b.style.display = e ? "block" : "none"; b.textContent = e || ""; }
+
+const controls = entrySwitch(api, on => api("/api/action", {action: "kill_set", on}));
+
+function status() {
+  const warn=document.getElementById('mini-warn');
+  if(warn){
+    warn.textContent=S.warming?"Paper archive loading…":S.built && S.ts-S.built>60?"Paper data delayed · last successful refresh "+ago(S.built)+" ago":"";
+    warn.hidden=!warn.textContent;
+  }
+}
+async function refresh(force) {
+  const revision = controls.revision;
+  try {
+    const seen = !force && S?.built ? "?seen=" + S.built : "";
+    const data = await api("/api/state" + seen);
+    controls.observe(data.kill, revision);
+    S = data.unchanged ? {...S, ...data} : data;
+    showErr("");
+    if (!data.unchanged || (tab === "home" && !document.querySelector("#portfolio[data-built]"))) render();
+    status();
+  } catch (e) {
+    controls.observe(undefined, revision);
+    showErr(e.message);
+  }
+}
+
+const tabs = document.getElementById("tabs");
+tabs.innerHTML = TABS.map(([key, title]) =>
+  `<button data-tab="${key}">${title}</button>`).join("");
+tabs.addEventListener("click", event => {
+  const next = event.target.dataset.tab;
+  if (!next) return;
+  tab = next;
+  render();
+  window.scrollTo(0, 0);
+});
+
+function pipeline() {
+  const P = S.pipeline || {steps: []};
+  const steps = P.steps.map((s, i) => {
+    const c = s.running ? "run" : s.done ? "done" : "";
+    const pr = s.progress;
+    const bar = pr && pr.pct != null ? `<div class="bar"><i style="width:${pr.pct}%"></i></div>` : "";
+    return `<div class="step ${c}"><span class="n">${s.done && !s.running ? "✓" : i + 1}</span><div class="main">
+      <span class="one t">${esc(s.title)} ${s.running ? '<span class="pill ok">running</span>' : ""}</span>
+      ${one(s.detail, "mut small")}${bar}${pr ? one(pr.text, "mut small") : ""}</div></div>`;
+  }).join("");
+  const head = `autopilot <span class="${P.live ? "ok" : "bad"}">${P.live ? "live" : "not running"}</span>` +
+               (P.next_discover_s ? ` · next search ${dur(P.next_discover_s)}` : "");
+  return `<div class="card"><h3>Solana · Pipeline <span class="sub">· ${head}</span></h3>${steps}</div>`;
+}
+
+const stamp=t=>t?new Date(t*1000).toLocaleString('ru-RU',{timeZone:'Europe/Moscow',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}):"—";
+const perTrade = (m, ci) => m == null ? "" : `<span class="${cls(m)}">${pct(m)}</span><span class="mut"> ±${(ci * 100).toFixed(1)}</span>`;
+// "fail: interval, top 1%" (a frozen rule) or "250 trades · mean ...: plus too small to prove" (the filter's proof)
+const failLabel = v => v.startsWith("fail") ? v.slice(0, 24) : v.split(":").pop().trim().slice(0, 24);
+const mini = (p, state = "") => `<span class="mini ${esc(state)}"><i style="width:${Math.min(100, p || 0).toFixed(0)}%"></i></span>`;
+
+// strategies with their frozen rules right under them (dashboard "Strategies and rules")
+let scope = null, showAllStudies = false;
+const expanded = new Set();
+document.addEventListener("toggle",e=>{
+  const k=e.target.dataset?.key;
+  if(k && e.target.isConnected) e.target.open ? expanded.add(k) : expanded.delete(k);
+},true);
+function token(mint) {
+  if (!mint) return "";
+  return !/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(mint) ? esc(mint)
+    : `<a href="https://gmgn.ai/sol/token/${esc(mint)}">${short(mint)}</a>`;
+}
+function liveCard() {
+  const x = S.live;
+  if (!x) return "";
+  if (x.net == null) return '<div class="card warn">Live · Journal unavailable</div>';
+  const pnl = Number(x.net);
+  const rows=x.positions.map(p=>`<div class="position"><div class="full"><b>${esc(p.symbol)}</b> · Short · ${esc(p.qty)} · ${esc(p.phase)}</div>
+      <div><span class="mut small">Entry</span><br><b>${esc(p.entry)}</b></div>
+      <div><span class="mut small">Stop</span><br><b>${esc(p.stop)}</b></div>
+      <div class="full small">Planned exit · ${esc(p.exit)} MSK</div></div>`).join("");
+  return `<section class="card main-card"><div class="live-top"><h3>Live · Binance USDⓈ-M · ${esc(x.name)}</h3>
+    <span class="pill ${x.status==="Running"?"ok":"warn"}">${esc(x.status)}</span></div>
+    <div class="real-pnl"><span class="${cls(pnl)}">${pnl>=0?"+":""}${pnl.toFixed(2)}</span> USDT</div>
+    <div class="mut small">Realized · ${x.closed} closed · all versions<br>Excludes open PnL and spot</div>
+    ${rows || '<p class="mut">No open short positions</p>'}
+    <div class="mut small" style="margin-top:7px">Journal · ${esc(x.time)} MSK</div></section>`;
+}
+
+function strategies() {
+  const L = S.strategies || [];
+  if (!L.length) return S.warming ? '<div class="card" style="opacity:.7">Building strategy cards after a restart...</div>' : "";
+  const filters = S.strategy_filters;
+  const bookNote = filters.book_note ? '<div class="warn small">' + esc(filters.book_note) + '</div>' : "";
+  const selected = filters.options.some(([key]) => key === scope) ? scope : filters.scope;
+  const controls = filters.options.map(([key, label]) =>
+    '<button id="filter-' + esc(key) + '" data-filter="' + esc(key) +
+      '" aria-pressed="' + (selected === key) + '">' + esc(label) + '</button>').join("");
+  const visible = {main: s => s.main, open: s => s.open, history: s => s.archive};
+  const rows = L.filter(visible[selected] || (() => true)).map(s => {
+    const rules = s.rules.map(r => {
+      const state = r.status === "pass" ? '<span class="pill ok">pass</span>'
+        : r.need && (r.status !== "fail" || (r.tokens || 0) < r.need)
+          ? `${mini(r.pct)} <span class="mut small">${r.tokens || 0}/${r.need}</span>`
+        : `<span class="pill bad" title="${esc(r.verdict)}">${esc(failLabel(String(r.verdict)))}</span>`;
+      return `<div class="rule rule-${r.status}"><span class="main">${one(r.title, "small")}
+          <span class="one mut small"><b class="${cls(r.pnl_sol)}">${sol(r.pnl_sol)}</b> · ${r.n} trade${r.n===1?"":"s"}${r.mean != null ? " · " + perTrade(r.mean, r.ci) : ""}</span></span>
+        <span class="side">${state}</span></div>`;
+    }).join("");
+    const progress = `${mini(s.pct)} <span class="mut small" title="${esc(s.hint)}">${esc(s.hint)}</span>`;
+    const verdict = s.badge ? progress
+      : s.status === "fail" ? `<span class="pill bad" title="${esc(s.hint)}">${esc(s.label)}</span>`
+      : s.status === "pass" ? '<span class="pill ok">pass</span>' : progress;
+    const badgeColor = s.badge ? ({pass: "ok", fail: "bad", due: "warn"})[s.badge[0]] || "" : "";
+    const badge = s.badge ? ` <span class="pill ${badgeColor}">${esc(s.badge[1])}</span>` : "";
+    const pnl = s.currency ? s.pnl : s.pnl_sol;
+    const pnlText = s.basis==="Quotes" && pnl!=null ? "Quote "+sol(pnl)+" USDC" : s.currency && pnl != null ? `${pnl >= 0 ? "+" : ""}${pnl.toFixed(2)} ${esc(s.unit)}`
+      : s.closed ? sol(pnl)+" "+esc(s.unit) : "–";
+    const summary = `${s.since ? `since ${new Date(s.since*1000).toLocaleDateString("en-GB",{day:"2-digit",month:"short",timeZone:"Europe/Moscow"})} · ` : ""}${s.closed} trade${s.closed===1?"":"s"}`
+      + (s.tokens == null ? "" : ` · ${s.tokens} token${s.tokens===1?"":"s"} · win ${s.win_rate == null ? "–" : Math.round(s.win_rate * 100) + "%"}`)
+      + (s.open ? ` · <span style="color:var(--acc)">${s.open} open</span>` : "");
+    const stats = s.tokens == null ? "" : `<div class="one small">${perTrade(s.mean, s.ci) || "–"}<span class="mut">/trade · −top1%</span> <span class="${cls(s.ex_top)}">${sol(s.ex_top)}</span>
+        <span class="mut">· −best</span> <span class="${cls(s.ex_wallet)}">${sol(s.ex_wallet)}</span>${s.sim != null ? ` <span class="mut">· sim ${pct(s.sim)}</span>` : ""}</div>`;
+    const marks=s.open_marks?.length?`<div class="marks small" title="Open PnL · USDT">${s.open_marks.map(x=>`<span>${esc(x)}</span>`).join("")}</div>`:"";
+    const warning=s.warning?`<div class="warn small">${esc(s.warning)}</div>`:"";
+    const more=[s.hint,s.note].filter(Boolean).map(x=>`<div class="mut more small">${esc(x)}</div>`).join("");
+    const compact=s.main || s.hint?.length>80;
+    const mainProgress=compact && !s.label ? mini(s.pct)+" "+esc(s.short_hint) : verdict;
+    return `<div class="st"><div class="st-head"><span class="main">${esc(s.title)}</span>
+        <span class="side ${cls(pnl)}">${pnlText}</span></div>
+      <div class="summary small">${mainProgress}</div>
+      ${s.basis_label?'<div class="small mut phase">'+esc(s.basis_label)+'</div>':''}
+      <div class="summary mut small">${summary}${badge}</div>
+      ${warning}${marks}
+      ${compact || s.note ? `<details data-key="spec-${esc(s.key)}"><summary>Rules and sizing</summary>${more}${s.mean!=null?stats:""}</details>` : stats}
+      ${s.observations?.length ? `<details data-key="obs-${esc(s.key)}"><summary>Trade history (${s.observations.length})</summary><ul>${s.observations.map(line => `<li class="small">${esc(line)}</li>`).join("")}</ul></details>` : ""}
+      ${rules}</div>`;
+  }).join("");
+  return `<div class="card"><h3>Strategies and rules <span class="sub">· paper · total includes open P&amp;L</span></h3>
+    <div class="filters" role="group" aria-label="Strategy filter">${controls}</div>${bookNote}${rows||'<div class="mut">No open positions</div>'}
+    ${selected!=="main"?'<div class="mut small">± 95% range · −top1% and −best exclude the top trades and the best wallet.</div>':""}</div>`;
+}
+
+function studies() {
+  const R = S.studies || [];
+  if (!R.length) return S.research ? `<div class="card mut small">${esc(S.research)}</div>` : "";
+  const dot = {pass: "ok", fail: "bad", due: "warn"};
+  const toggle=R.length>5?`<button class="more-button" aria-expanded="${showAllStudies}" data-more-studies>${showAllStudies?"Show fewer":"Show all "+R.length}</button>`:"";
+  return `<div class="card"><h3>Studies and checks</h3><div class="mut small">${esc(S.research)}</div>` + (showAllStudies?R:R.slice(0,5)).map(r => `<div class="row"><span class="main">
+      <span class="one"><span class="dot ${dot[r.status] || ""}" style="${dot[r.status] ? "" : "background:var(--acc)"}"></span>${esc(r.title)}</span>
+      ${one(r.text, "mut small")}</span><span class="side">${mini(r.pct)}</span></div>`).join("") + toggle + `</div>`;
+}
+
+function gauges() {
+  const pills = (S.server || []).map(g =>
+    '<span class="pill ' + esc(g.state) + '" title="' + esc(g.text) + '">' + esc(g.label) + '</span>');
+  if (!S.tg) pills.push('<span class="pill warn">TG off</span>');
+  return '<div class="gauges">' + pills.join("") + '</div>';
+}
+
+function openCard() {
+  const O = S.open || [];
+  const by = {};
+  O.forEach(p => by[p.group] = (by[p.group] || 0) + 1);
+  const head = O.length + (O.length ? " · " + Object.keys(by).sort().map(k => `${k} ${by[k]}`).join(", ") : "");
+  return `<div class="card"><h3>Legacy positions by run <span class="sub">· paper · ${esc(head)}</span></h3>` + (O.map(p => `<div class="row"><span class="main">
+       <span class="one"><b>${esc(p.group)}</b> · <span class="mono">${token(p.mint)}</span></span>
+       <span class="one mut small">${!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(p.mint)?"":"wallet "+short(p.wallet)+" · "}held ${dur(p.held_s)}</span></span>
+       <span class="side">${p.mult ? `<b class="${p.mult >= 1 ? "ok" : "bad"}">x${p.mult.toFixed(2)}</b>` : '<span class="mut">–</span>'}</span></div>`).join("")
+     || '<span class="mut small">none</span>') + `</div>`;
+}
+
+function home() {
+  return `<div id="portfolio"></div>${liveCard()}
+    <div id="mini-warn" class="warn small" hidden></div>
+    ${strategies()}
+    <details class="card older" data-key="paper-logs"><summary>Legacy paper · positions by run</summary>${openCard()}</details>
+    <details class="card older" data-key="research"><summary>Research · checks &amp; Solana pipeline</summary>${studies()}${pipeline()}</details>
+    ${gauges()}`;
+}
+
+function trades() {
+  const icon = {enter: "🟢", exit: "⚪", partial_exit: "◐"};
+  const rows = (S.trades || []).map(d => `<div class="row">
+     <span class="main"><span class="one">${icon[d.action] || "•"} <b>${esc(d.group)}</b> <span class="mut">${esc(d.action)} · ${esc(d.reason || "")}</span></span>
+       <span class="one mono mut">${token(d.mint)}</span></span>
+     <span class="side">${d.pnl != null ? `<b class="${cls(d.pnl)}">${sol(d.pnl)} ${esc(d.currency)}</b><br>` : ""}
+       <span class="mut small">${d.roi != null ? pct(d.roi) + " · " : ""}${stamp(d.ts)}</span></span></div>`).join("");
+  return `<div class="card"><h3>Trades <span class="sub">· paper · MSK</span></h3>${S.skips ? one(S.skips, "mut small") : ""}
+      ${rows || '<span class="mut small">no trades yet</span>'}</div>
+    <div class="card"><h3>Autopilot</h3>${(S.events || []).map(e => `<div class="row"><span class="main">${one(e.what)}</span>
+       <span class="side mut small">${ago(e.ts)}</span></div>`).join("") || '<span class="mut small">no events</span>'}</div>`;
+}
+
+// feeds grouped by family with their providers as chips; drained runs and retired providers hidden (dashboard rules)
+function feeds() {
+  const F = S.feeds || {families: []};
+  const fd = F.families.map(f => `<div class="row"><span class="main"><span class="one"><span class="dot ${f.state}"></span><b>${esc(f.name)}</b>
+       <span class="mut small">${f.events.toLocaleString()} events</span></span>
+       ${f.providers.length ? `<div class="chips">${f.providers.map(p => `<span class="pill"><span class="dot ${p.state}"></span>${esc(p.name)}</span>`).join("")}</div>` : ""}
+       ${f.error ? one((f.state === "warn" ? ago(f.err_ts) + ": " : "") + f.short, f.state + " small") : one(f.note, "mut small")}</span>
+     <span class="side mut small">${ago(f.ok_ts)}</span></div>`).join("");
+  const head = F.summary.map(([state, text]) =>
+    '<span class="' + esc(state) + '">' + esc(text) + '</span>').join(" · ");
+  const {label, issues} = S.provider_summary;
+  const providerNote = issues ? ' · <span class="warn">' + issues + ' with errors</span>' : "";
+  const prov = S.providers.map(p => `<div class="row"><span class="main"><span class="one"><span class="dot ${p.state}"></span>${esc(p.name)}
+       ${p.public ? "<span class='mut small'>public</span>" : ""}${p.ws ? "" : " <span class='mut small'>no ws</span>"}</span>
+       ${p.error ? one(p.short, (p.state === "bad" ? "bad" : "warn") + " small") : ""}</span>
+     <span class="side small">${esc(p.calls)}${p.pct == null ? "" : "<br>" + mini(p.pct, p.bar_state)}</span></div>`).join("");
+  return `${gauges()}<div class="card"><h3>Data feeds <span class="sub">· ${head}</span></h3>${fd || "<span class='mut small'>none yet</span>"}
+      ${F.hidden_note ? `<div class="mut small" style="margin-top:6px">${esc(F.hidden_note)}</div>` : ""}</div>
+     <div class="card"><h3>RPC providers <span class="sub">· ${esc(label)}${providerNote}</span></h3>${prov}</div>`;
+}
+
+const view = document.getElementById("view");
+view.addEventListener("click", event => {
+  if (event.target.dataset.filter) scope = event.target.dataset.filter;
+  else if (event.target.matches("[data-more-studies]")) showAllStudies = !showAllStudies;
+  else return;
+  render();
+});
+
+function render() {
+  for (const button of tabs.children) {
+    const active = button.dataset.tab === tab;
+    button.classList.toggle("on", active);
+    button.setAttribute("aria-pressed", String(active));
+  }
+  if (!S) return;
+  const focus = document.activeElement?.id;
+  const template = document.createElement("template");
+  template.innerHTML = ({home, trades, feeds})[tab]();
+  replaceView(view, template.content, api);
+  status();
+  view.querySelectorAll("details[data-key]").forEach(el => el.open = expanded.has(el.dataset.key));
+  if (focus) document.getElementById(focus)?.focus({preventScroll: true});
+}
+
+render();
+pollVisible(refresh)();
+
+})();</script>
 </body>
 </html>
