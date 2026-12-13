@@ -292,7 +292,7 @@ function home() {
   return `<div class="card"><div class="row"><span class="main"><span class="one">Kill switch
         <span class="pill ${S.kill ? "bad" : "ok"}">${S.kill ? "ON: entries blocked" : "off"}</span></span></span>
       <span class="side"><button class="act ${S.kill ? "" : "danger"}" onclick='action({action:"kill_toggle"},"${S.kill ? "Turn kill switch OFF?" : "Block all new entries?"}")'>${S.kill ? "Turn off" : "Stop entries"}</button></span></div></div>
-    ${liveCard()}
+    <div id="portfolio"></div>${liveCard()}
     ${strategies()}
     ${gauges()}
     ${studies()}
@@ -335,10 +335,696 @@ function render() {
   nav();
   if (!S) return;
   const focus=document.activeElement?.id;
+  const pf = document.getElementById("portfolio");
   document.getElementById("view").innerHTML = ({home, trades, feeds})[tab]();
+  if(pf)document.getElementById("portfolio")?.replaceWith(pf);
+  if(tab==="home")window.mountPortfolio?.(document.getElementById("portfolio"),api);
   document.querySelectorAll("details[data-key]").forEach(e=>e.open=expanded.has(e.dataset.key));
   if(focus)document.getElementById(focus)?.focus({preventScroll:true});
 }
+(()=>{
+const sheet=document.createElement('style');sheet.textContent="/* One live portfolio for the desktop and Telegram overview. */\n#portfolio{--p-bg:#101925;--p-line:#273748;--p-fg:#e8f0fb;--p-mut:#9aafc6;--p-blue:#83b6ff;--p-green:#31d6a4;--p-red:#ff8192;--p-gold:#f7c973;\n  color:var(--p-fg);font:13px/1.45 -apple-system,BlinkMacSystemFont,\"Segoe UI\",system-ui,sans-serif;font-variant-numeric:tabular-nums;\n  container:portfolio / inline-size;min-width:0;isolation:isolate}\n#portfolio[data-built]+.live,#portfolio[data-built]+.main-card{display:none}\n#portfolio .pf-card{background:var(--p-bg);border-radius:14px;border:1px solid var(--p-line);overflow:hidden;margin-bottom:12px;min-width:0}\n#portfolio .pf-pad{padding:18px 20px}\n#portfolio *{box-sizing:border-box}\n#portfolio [hidden]{display:none!important}\n#portfolio :is(.pf-up,.pf-down,.pf-neutral){font-style:normal}\n#portfolio .pf-up{color:var(--p-green)}#portfolio .pf-down{color:var(--p-red)}\n#portfolio .pf-blue{color:var(--p-blue)}#portfolio .pf-gold{color:var(--p-gold)}\n#portfolio .pf-mut,#portfolio small{color:var(--p-mut);font-size:12px}\n#portfolio strong{font-weight:650}#portfolio b{font-weight:620}\n#portfolio .pf-flex{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}\n#portfolio .pf-between{justify-content:space-between}\n#portfolio .pf-title{font-size:16px;font-weight:650;letter-spacing:-.25px}\n#portfolio .pf-kicker{font-size:11px;font-weight:650;letter-spacing:.085em;text-transform:uppercase;color:var(--p-mut)}\n#portfolio .pf-pip{background:currentColor;border-radius:50%;height:7px;width:7px;display:inline-block;margin-right:6px;vertical-align:1px}\n#portfolio button{cursor:pointer;touch-action:manipulation}\n#portfolio button:focus-visible,#portfolio summary:focus-visible{outline:2px solid var(--p-blue);outline-offset:-2px}\n#portfolio .pf-btn{color:var(--p-mut);border:1px solid transparent;border-radius:7px;background:none;padding:6px 10px;font:inherit;font-weight:550;font-size:12px;line-height:1.45;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:6px}\n#portfolio .pf-btn:hover{color:white;background:#1a293b}\n#portfolio .pf-btn[aria-pressed=true]{color:#cee6ff;background:#213b5b;border-color:#345376}\n#portfolio .pf-btn:disabled{opacity:.55}\n#portfolio .pf-tabs{display:flex;align-items:center;gap:3px;flex-wrap:wrap}\n#portfolio .pf-top{border-bottom:1px solid var(--p-line);min-height:44px;padding:8px 20px;background:#142032}\n#portfolio .pf-top .pf-btn{padding:4px 8px}\n#portfolio .pf-grid{display:grid;grid-template-columns: minmax(0, .92fr) minmax(0,1.3fr)}\n#portfolio .pf-grid>div{min-width:0}\n#portfolio .pf-summary{background:linear-gradient(115deg,#16263b 0%,var(--p-bg) 85%)}\n#portfolio .pf-big{font-size:clamp(31px,4cqw,43px);line-height:1.12;font-weight:650;letter-spacing:-1.6px}\n#portfolio .pf-unit{font-size:15px;letter-spacing:.02em;color:var(--p-mut);font-weight:500;align-self:flex-end;margin-bottom:4px}\n#portfolio .pf-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px 10px}\n#portfolio .pf-stats b,#portfolio .pf-stats small{display:block;overflow-wrap:anywhere}\n#portfolio .pf-stats b{font-size:16px}\n#portfolio .pf-divider{height:1px;background:var(--p-line);margin:14px 0}\n#portfolio .pf-plot{border-left:1px solid var(--p-line);padding:15px 20px 10px}\n#portfolio .pf-equity{position:relative;touch-action:pan-y;height:137px;margin-top:3px;font-size:11px}\n#portfolio .pf-equity svg{overflow:visible}\n#portfolio .pf-tip{position:absolute;background:#21354e;color:#eef6ff;font-size:12px;top:2px;border:1px solid #395678;padding:4px 7px;border-radius:6px;pointer-events:none;white-space:nowrap}\n#portfolio .pf-warn{padding:10px 18px;font-size:12px;background:#382d1c;color:#ffd999;border-top:1px solid #52402c;overflow-wrap:anywhere}\n#portfolio details.pf-info{border-top:1px solid var(--p-line);font-size:12px;padding:0 20px}\n#portfolio .pf-info summary{font-weight:550;cursor:pointer;list-style:inside disclosure-closed;display:list-item;padding:10px 0;color:var(--p-blue)}\n#portfolio .pf-info[open] summary{list-style-type:disclosure-open}\n#portfolio .pf-info>div{padding-bottom:12px}\n#portfolio .pf-tick{padding:10px 18px;border-bottom:1px solid var(--p-line);overflow:auto;scrollbar-width:thin}\n#portfolio .pf-tick .pf-tabs{flex-wrap:nowrap}\n#portfolio .pf-tick .pf-btn{background:#152234;gap:8px;padding:8px 12px}\n#portfolio .pf-tick .pf-btn[aria-pressed=true]{background:#223c59;border-color:#476e99}\n#portfolio .pf-name{font-weight:650;font-size:23px;letter-spacing:-.5px}\n#portfolio .pf-tag{font-size:11px;font-weight:650;letter-spacing:.04em;border-radius:4px;padding:3px 6px;background:#27384b}\n#portfolio .pf-short{color:#ffa3b2;background:#412434}\n#portfolio .pf-deal{display:grid;grid-template-columns:minmax(0,1fr) 292px}\n#portfolio .pf-deal>*{min-width:0}\n#portfolio .pf-room{padding:14px 18px 8px}\n#portfolio .pf-side{padding:18px;background:#142031;border-left:1px solid var(--p-line)}\n#portfolio .pf-row{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:4px 0}\n#portfolio .pf-row>span:first-child{color:var(--p-mut);font-size:12px}\n#portfolio .pf-row b{text-align:right;font-size:13px}\n#portfolio .pf-number{font-size:26px;font-weight:630;letter-spacing:-.55px;line-height:1.4}\n#portfolio .pf-progress{height:4px;border-radius:3px;background:#293b51;margin:8px 0}\n#portfolio .pf-progress>span{display:block;height:100%;border-radius:3px;background:var(--p-blue)}\n#portfolio .pf-trail{border-top:1px solid var(--p-line);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:16px 20px;gap:12px}\n#portfolio .pf-trail>div{padding-left:12px;border-left:2px solid #415976}\n#portfolio .pf-trail b{font-size:15px;display:block}\n#portfolio .pf-span{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}\n#portfolio .pf-calendar{display:flex;flex-direction:column;gap:0;margin-top:10px}\n#portfolio .pf-event{display:grid;align-items:center;grid-template-columns:96px 70px 1fr auto;gap:8px;padding:12px 0;border-top:1px solid var(--p-line)}\n#portfolio .pf-event>div>*{display:block}\n#portfolio .pf-ledger{width:100%;border-collapse:collapse;line-height:1.4;margin-top:10px}\n#portfolio .pf-ledger :is(td,th){border:0;border-top:1px solid var(--p-line);padding:10px 5px;text-align:right;font-size:12px;color:inherit;white-space:nowrap}\n#portfolio .pf-ledger th{color:var(--p-mut);font-weight:500;background:none}\n#portfolio .pf-ledger tr>:first-child{text-align:left;padding-left:0}\n#portfolio .pf-ledger tr>:last-child{padding-right:0}\n#portfolio .pf-ledger .pf-btn{padding:0 0 2px;color:var(--p-blue);font-size:13px}\n#portfolio .pf-ledger tr:hover{background:#1b2b3f}\n#portfolio .pf-note{font-size:12px;line-height:1.5;color:var(--p-mut)}\n#portfolio .pf-empty{color:var(--p-mut);padding:32px 12px;text-align:center}\n#portfolio :is([id=pf-deal],[id=pf-journal],[id=pf-agenda]){scroll-margin-top:70px}\n@container portfolio (max-width:980px){\n  #portfolio .pf-span,#portfolio .pf-deal{grid-template-columns:100%}\n  #portfolio .pf-span{gap:0}\n  #portfolio .pf-side{border-top:1px solid var(--p-line);border-left:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}\n  #portfolio .pf-side>.pf-divider{display:none}\n}\n@container portfolio (max-width:800px){\n  #portfolio .pf-grid{grid-template-columns:100%}\n  #portfolio .pf-plot{border-left:none;border-top:1px solid var(--p-line)}\n  #portfolio .pf-trail{grid-template-columns:1fr 1fr}\n}\n@container portfolio (max-width:540px){\n  #portfolio .pf-pad,#portfolio .pf-side,#portfolio .pf-trail,#portfolio .pf-plot{padding:13px}\n  #portfolio .pf-top{padding:8px 12px;gap:3px}\n  #portfolio .pf-top .pf-btn{padding:4px 6px}\n  #portfolio .pf-btn{padding:6px 8px}\n  #portfolio .pf-equity{height:125px}\n  #portfolio .pf-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}\n  #portfolio .pf-stats b,#portfolio .pf-trail b{font-size:14px}\n  #portfolio .pf-side{display:block}#portfolio .pf-side>.pf-divider{display:block}\n  #portfolio .pf-name{font-size:20px}\n  #portfolio .pf-tick{padding:8px}\n  #portfolio .pf-tick .pf-tabs{flex-wrap:wrap;gap:4px;max-height:116px;overflow:auto}\n  #portfolio .pf-tick .pf-btn{padding:8px 5px;flex:1 0 42%;gap:6px}\n  #portfolio .pf-top .pf-flex{justify-content:space-between;width:100%}\n  #portfolio .pf-room{padding:12px 9px 5px}\n  #portfolio details.pf-info{padding:0 13px}\n  #portfolio .pf-event{grid-template-columns:1fr auto;gap:4px 8px}\n  #portfolio .pf-event>div:nth-child(even){text-align:right}\n  #portfolio .pf-ledger th,#portfolio .pf-ledger td{padding:9px 2px;font-size:11px}\n  #portfolio .pf-ledger .pf-btn{font-size:12px}\n  #portfolio .pf-tag{font-size:10px}\n  #portfolio .pf-subhide{display:none}\n}\n@container portfolio (max-width:345px){\n  #portfolio .pf-btn{padding:6px}\n  #portfolio .pf-event{font-size:12px}\n  #portfolio .pf-note,#portfolio small,#portfolio .pf-mut{font-size:11px}\n  #portfolio .pf-top .pf-btn{padding:4px}\n  #portfolio .pf-ledger .pf-extracol{display:none}\n}\n";document.head.appendChild(sheet);
+// Binance futures candles. Timestamps are Unix seconds. Bucket boundaries are UTC like Binance.
+(() => {
+  'use strict';
+  const blue='#74abff', up='#31d6a4', down='#ff7185', gold='#f7c973', muted='#91a6be';
+  const fg='#e8f0fb', bg='#101925', line='#253448';
+  const clamp=(n,lo,hi)=>Math.max(lo,Math.min(n,hi));
+  const pad=n=>String(n).padStart(2,'0');
+  function timestamp(t){
+    const d=new Date((t+10800)*1000);
+    return pad(d.getUTCDate())+'.'+pad(d.getUTCMonth()+1)+' '+pad(d.getUTCHours())+':'+pad(d.getUTCMinutes());
+  }
+  function candles(rows,interval){
+    const buckets=new Map();
+    for(const row of rows.filter(Array.isArray).slice().sort((a,b)=>a[0]-b[0])){
+      const [t,o,h,l,c,v]=row.map(Number);
+      if(![t,o,h,l,c].every(x=>Number.isFinite(x)&&x>0))continue;
+      const key=Math.floor(t/interval)*interval;
+      const vol=Number.isFinite(v)?Math.max(v,0):0;
+      const prev=buckets.get(key);
+      if(!prev)buckets.set(key,[key,o,h,l,c,vol]);
+      else{
+        prev[2]=Math.max(h,prev[2]); prev[3]=Math.min(l,prev[3]);
+        prev[4]=c; prev[5]+=vol;
+      }
+    }
+    return [...buckets.values()];
+  }
+
+  // Keep the user's view on a periodic refresh, without retaining old DOM elements.
+  const views=new Map();
+  window.drawDealChart=(el,data)=>{
+    el._dealResize?.disconnect();
+    const interval=[900,3600,14400,86400].includes(+data.interval)?+data.interval:900;
+    const all=candles(Array.isArray(data.candles)?data.candles:[],interval);
+    if(!all.length){
+      el.innerHTML='<div style="font:13px system-ui;color:#91a6be;padding:26px 12px;text-align:center;background:#101925">No candle data available</div>';
+      return;
+    }
+    const key=[data.entryTime,data.entryPrice,interval].join('/');
+    if(views.size>50)views.clear();
+    const view=views.get(key)||{limit:Infinity,offset:0};
+    views.set(key,view);
+    let lastWidth=0;
+    const entry=+data.entryTime, exit=+data.exitTime, plan=+data.planTime;
+    const marker=exit>0?exit:plan, eventColor=exit>0?'#b8a1ff':gold;
+    const validEvents=arr=>(Array.isArray(arr)?arr:[])
+      .filter(e=>e&&Number.isFinite(+e.ts)&&+e.ts>=entry&&(!(exit>0)||+e.ts<=exit)
+        &&Number.isFinite(+e.price)&&+e.price>0).slice().sort((a,b)=>a.ts-b.ts);
+    const stops=validEvents(data.stops),partials=validEvents(data.partials);
+
+    function render(){
+      const w=Math.floor(el.getBoundingClientRect().width);
+      if(w<1)return;
+      lastWidth=w;
+      const sm=w<560, tiny=w<355;
+      const n=Math.min(all.length,view.limit);
+      view.offset=clamp(view.offset,0,all.length-n);
+      const rows=all.slice(all.length-view.offset-n,all.length-view.offset);
+      const first=rows[0][0], end=rows[n-1][0]+interval;
+      const min=Math.min(...rows.map(r=>r[3])),max=Math.max(...rows.map(r=>r[2]));
+      const span=Math.max(max-min, min*.003);
+      let lo=min-span*.13,hi=max+span*.13;
+      const levels=[];
+      function level(title,price,color){
+        const p=+price;
+        if(!Number.isFinite(p)||p<=0)return;
+        if(p<max+span*.35&&p>min-span*.35){
+          hi=Math.max(hi,p+span*.08);lo=Math.min(lo,p-span*.08);
+        }
+        levels.push({title,p,color});
+      }
+      level('Entry',data.entryPrice,blue);
+      level('Stop',data.stop,down);
+      if(exit>0)level('Exit',data.exitPrice,eventColor);
+      else if(+data.mark>0)level('Mark',data.mark,+data.mark>+data.entryPrice?down:up);
+      lo=Math.max(0,lo);
+      const digits=clamp(Math.max(4-Math.floor(Math.log10(max)),2-Math.floor(Math.log10(span))),0,9);
+      const fmt=p=>p.toFixed(digits);
+      const left=8,right=w-Math.max(sm?65:86,fmt(hi).length*6.6+10);
+      const top=39, bottom=sm?231:302, volTop=bottom+10,volEnd=volTop+(sm?43:53),h=volEnd+27;
+      // Preserve horizontal detail for positions with days to go. The future is never filled with synthetic bars.
+      const future=marker>=end;
+      const gap=future?Math.min((right-left)*.18,sm?42:78):0;
+      const edge=right-gap, step=(edge-left)/(end-first)*interval;
+      const x=t=>left+(t-first)/(end-first)*(edge-left);
+      const y=p=>top+(hi-p)/(hi-lo)*(bottom-top);
+      const vol=Math.max(...rows.map(r=>r[5]));
+      const body=clamp(step*.74,.55,17);
+      const a=[];
+      const rule=(x1,y1,x2,y2,c,extra='')=>a.push(`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" ${extra}/>`);
+      const text=(x,y,label,c=muted,size=11,align='start',weight=500)=>a.push(`<text x="${x}" y="${y}" fill="${c}" font-weight="${weight}" font-size="${size}" text-anchor="${align}">${label}</text>`);
+      const rect=(x,y,w,h,c,extra='')=>a.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}" ${extra}/>`);
+      const dashed='stroke-dasharray="4 4" opacity=".8"';
+
+      // Event pins share a separate top rail, so the timestamp captions never cover a candle.
+      function pin(t,c,caption,second){
+        if(!(t>0))return;
+        const at=t>=end?right-4:clamp(x(t),left+2,edge-2);
+        const boxW=Math.min((w-18)/2,sm?127:154);
+        const boxX=second?w-6-boxW:6;
+        const anchor=clamp(at,boxX+6,boxX+boxW-6);
+        const outside=t<first?'← ':t>=end?'→ ':'';
+        rect(boxX,3,boxW,23,c,'opacity=".12" rx="5"');
+        const label=outside+caption+' '+timestamp(t);
+        const size=Math.min(sm?11:12,(boxW-6)/(label.length*.555));
+        text(boxX+boxW/2,18,label,c,size,'middle',600);
+        a.push(`<path d="M${anchor},26 L${at},36 V${volEnd}" fill="none" stroke="${c}" ${dashed}/>`);
+      }
+      const numY=sm?5:6;
+      for(let i=0;i<=numY;i++){
+        const py=top+(bottom-top)*i/numY;
+        rule(left,py,right,py,line);
+      }
+      const maxTicks=Math.max(2,Math.floor((edge-left)/(sm?(end-first>=86400&&end-first<4*86400?90:62):110)));
+      const ticks=Math.min(n,maxTicks);
+      for(let i=0;i<ticks;i++){
+        const idx=Math.round(i*(n-1)/Math.max(ticks-1,1));
+        const t=rows[idx][0],tx=x(t)+step/2;
+        rule(tx,top,tx,volEnd,line,'opacity=".55"');
+        const cap=timestamp(t);
+        const value=sm&&ticks>1?(end-first>=4*86400?cap.slice(0,5):end-first<86400?cap.slice(6):cap):cap;
+        text(tx,h-8,value,muted,sm?10:11,ticks===1?'middle':i===0?'start':i===ticks-1?'end':'middle');
+      }
+      text(w-7,h-8,'MSK',muted,10,'end');
+      if(future){
+        rect(edge,top,gap,volEnd-top,eventColor,'opacity=".035"');
+        text((edge+right)/2,h-8,'//',eventColor,13,'middle',700);
+      }
+      rule(left,volEnd,right,volEnd,line);
+      text(w-7,volTop+13,'Max vol',muted,10,'end');
+      text(w-7,volTop+28,vol.toLocaleString('en-US',{notation:'compact',maximumFractionDigits:2}),fg,10,'end');
+      pin(entry,blue,'Entry',false);
+      pin(marker,eventColor,exit>0?'Exit':tiny?'Plan':'Exit plan',true);
+      for(const [t,o,high,low,c,v] of rows){
+        const cx=x(t)+step/2, color=c>=o?up:down;
+        rule(cx,y(high),cx,y(low),color,`stroke-width="${Math.min(1.1,body)}"`);
+        rect(cx-body/2,Math.min(y(o),y(c)),body,Math.max(1,Math.abs(y(o)-y(c))),color);
+        const vh=vol?(volEnd-volTop)*v/vol:0;
+        rect(cx-body/2,volEnd-vh,body,vh,color,'opacity=".46"');
+      }
+
+      // Only draw the segments actually observed by the reader. A trailing stop
+      // confirmed on the latest poll says nothing about the previous candles.
+      for(let i=0;i<stops.length;i++){
+        const point=stops[i],next=stops[i+1];
+        const from=Math.max(first,+point.ts),until=Math.min(end,next?+next.ts:exit||end);
+        if(from>=until||+point.price<lo||+point.price>hi)continue;
+        const cy=y(+point.price);
+        rule(x(from),cy,x(until),cy,down,dashed);
+        if(next&&next.ts<end)rule(x(until),cy,x(until),clamp(y(+next.price),top,bottom),down,dashed);
+        if(point.ts>=first)a.push(`<circle cx="${x(from)}" cy="${cy}" r="3" fill="${down}"><title>Stop observed ${timestamp(from)} MSK · ${+point.price}</title></circle>`);
+      }
+      // Settle nearby price badges separately and connect each one back to its own level.
+      levels.sort((a,b)=>b.p-a.p);
+      for(let i=0;i<levels.length;i++){
+        const l=levels[i];
+        l.at=clamp(y(l.p),top,bottom);
+        l.cy=Math.max(i===0?top+11:levels[i-1].cy+33,l.at);
+      }
+      for(let i=levels.length-1;i>=0;i--){
+        const l=levels[i];
+        l.cy=Math.min(i===levels.length-1?bottom-11:levels[i+1].cy-33,l.cy);
+      }
+      for(let i=0;i<=numY;i++){
+        const p=hi-(hi-lo)*i/numY,py=y(p);
+        if(levels.every(l=>Math.abs(l.cy-py)>22))text(w-7,py+4,fmt(p),muted,sm?10:11,'end');
+      }
+      for(const {color,p,at,cy,title} of levels){
+        const dir=p>hi?'↑ ':p<lo?'↓ ':'';
+        if(!dir&&(title!=='Stop'||!stops.length))rule(left,at,right,at,color,dashed);
+        rule(right,at,right+6,cy,color);
+        rect(right+5,cy-15,w-right-6,30,color,'opacity=".15" rx="4"');
+        text(w-7,cy-3,dir+title,color,10,'end',600);
+        text(w-7,cy+10,fmt(p),color,sm?10:11,'end',700);
+      }
+      for(const [t,p,c] of [[entry,+data.entryPrice,blue],[exit,+data.exitPrice,eventColor]]){
+        if(t>=first&&t<end&&p>=lo&&p<=hi){
+          a.push(`<circle cx="${x(t)}" cy="${y(p)}" r="5" fill="${c}" stroke="${bg}" stroke-width="2"><title>${t===entry?'Entry':'Exit'} · ${timestamp(t)} MSK · ${p}</title></circle>`);
+        }
+      }
+      for(const f of partials){
+        if(f.ts<first||f.ts>=end||f.price<lo||f.price>hi)continue;
+        const cx=x(+f.ts),cy=y(+f.price);
+        const qty=Number.isFinite(+f.qty)?' · '+(+f.qty):'';
+        a.push(`<path d="M${cx},${cy-6} l6,6 -6,6 -6,-6 z" fill="${gold}" stroke="${bg}" stroke-width="1.5"><title>Partial exit · ${timestamp(+f.ts)} MSK · ${+f.price}${qty}</title></path>`);
+        const px=clamp(cx,left+34,right-34),py=cy<top+25?cy+16:cy-16;
+        rect(px-32,py-8,64,16,bg,'opacity=".93" rx="3"');
+        text(px,py+3,'Partial exit',gold,10,'middle',700);
+      }
+
+      a.push(`<g data-hair visibility="hidden" pointer-events="none">
+        <line y1="${top}" y2="${volEnd}" stroke="${fg}" opacity=".72" stroke-dasharray="3 3"/>
+        <line x1="${left}" x2="${right}" stroke="${fg}" opacity=".72" stroke-dasharray="3 3"/>
+        <circle r="3" fill="${fg}" stroke="${bg}" stroke-width="1.5"/>
+        <rect x="${right+3}" width="${w-right-3}" height="18" rx="3" fill="${fg}"/>
+        <text x="${w-6}" text-anchor="end" fill="${bg}" font-size="${sm?10:11}" font-weight="650"></text>
+      </g>`);
+      const btn=(act,icon,hint,disabled)=>`<button type="button" aria-label="${hint}" title="${hint}" data-move="${act}" ${disabled?'disabled':''}
+        style="background:#1b2b40;color:${disabled?'#61738a':fg};font:600 ${act==='fit'?12:17}px/1 system-ui;border:0;border-radius:5px;height:29px;min-width:${tiny?25:32}px;padding:0 ${tiny?5:9}px;cursor:${disabled?'default':'pointer'};touch-action:manipulation">${icon}</button>`;
+      const zoomed=n<all.length;
+      const compact=w<710;
+      const narrow=w<4*(fmt(hi).length*6.2+20)+12;
+      const columns=narrow?2:compact?4:6;
+      el.innerHTML=`<div style="background:${bg};color:${fg};padding:8px 0 0;border-radius:9px;font:12px/1.35 -apple-system,system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow:hidden;text-align:left">
+        <div style="display:flex;gap:6px;justify-content:space-between;align-items:center;padding:0 6px 6px;flex-wrap:wrap">
+          <div data-readout style="display:grid;grid-template-columns:repeat(${columns},max-content);gap:3px ${tiny?8:14}px;font-size:${tiny?10:11}px;white-space:nowrap;min-width:0"></div>
+          <div style="display:flex;align-items:center;gap:4px;margin-left:auto;justify-content:flex-end;${w<560?'width:100%':''}">
+            ${btn('prev','‹','Earlier candles',view.offset+n>=all.length)}
+            ${btn('next','›','Later candles',view.offset===0)}
+            ${btn('out','−','Zoom out',!zoomed)}
+            ${btn('in','+','Zoom in',n<=6)}
+            ${btn('fit','Fit','Show all candles',!zoomed)}
+          </div>
+        </div>
+        <div data-trace style="color:#9aafc6;min-height:18px;margin:6px 0 0;font-size:11px;line-height:1.55"></div>
+        <svg data-plot style="width:100%;height:auto;display:block;touch-action:pan-y;cursor:crosshair;outline-offset:-2px;user-select:none" viewBox="0 0 ${w} ${h}" role="img" aria-label="Futures price, trade levels and volume. Arrow keys select candles." tabindex="0">${a.join('')}</svg>
+      </div>`;
+      const svg=el.querySelector('svg[data-plot]');
+      const readout=el.querySelector('[data-readout]');
+      const trace=el.querySelector('[data-trace]');
+      const idle='Inspect a candle for the price move on your size · before costs';
+      trace.textContent=idle;
+      function info([t,o,high,low,c,v]){
+        const move=(c/o-1)*100, color=move>=0?up:down;
+        const volLabel=v.toLocaleString('en-US',{notation:'compact',maximumFractionDigits:2});
+        const cell=(title,value,c=fg)=>`<span><span style="color:${muted}">${title} </span><b style="color:${c}">${value}</b></span>`;
+        readout.innerHTML=`<span style="grid-column:span ${compact?columns-1:1};font-weight:600">${timestamp(t)} MSK &nbsp; <span style="color:${color}">${move>0?'+':''}${move.toFixed(2)}%</span></span>`
+          +cell('Vol',volLabel)+cell('O',fmt(o))+cell('H',fmt(high))+cell('L',fmt(low))+cell('C',fmt(c),color);
+      }
+      const group=svg.querySelector('[data-hair]');
+      const [vx,hy,point,box,label]=group.children;
+      let selected=n-1;
+      function hide(){
+        trace.textContent=idle;
+        group.setAttribute('visibility','hidden');
+        selected=n-1;
+        info(rows[selected]);
+      }
+      function inspect(i,py){
+        selected=clamp(i,0,n-1);
+        const row=rows[selected];
+        const cx=x(row[0])+step/2;
+        const cy=py==null?y(row[4]):py;
+        info(row);
+        const size=+data.qty;
+        const before=row[0]+interval<=entry,after=exit>0&&row[0]+interval>exit;
+        const pnl=(+data.entryPrice-row[4])*size;
+        if(size>0&&Number.isFinite(pnl)){
+          const sample=before?'Before entry':after?'After exit':'Since entry';
+          const note=before||after?' · hypothetical':' · before costs';
+          trace.innerHTML=sample+' · candle price vs entry <b style="color:'+(pnl>=0?up:down)+'">'+(pnl>0?'+':'')+pnl.toFixed(2)+' USDT</b>'+note;
+        }
+        group.setAttribute('visibility','visible');
+        vx.setAttribute('x1',cx);vx.setAttribute('x2',cx);
+        point.setAttribute('cx',cx);point.setAttribute('cy',y(row[4]));
+        hy.setAttribute('y1',cy);hy.setAttribute('y2',cy);
+        const show=cy>=top&&cy<=bottom;
+        for(const node of [box,label,hy])node.setAttribute('visibility',show?'inherit':'hidden');
+        if(show){
+          box.setAttribute('y',cy-9);label.setAttribute('y',cy+4);
+          label.textContent=fmt(hi-(cy-top)/(bottom-top)*(hi-lo));
+        }
+      }
+      function pointer(e){
+        const bounds=svg.getBoundingClientRect();
+        const cx=(e.clientX-bounds.left)*w/bounds.width,cy=(e.clientY-bounds.top)*h/bounds.height;
+        if(cx<left||cx>edge||cy<top||cy>volEnd)return hide();
+        const t=first+(cx-left)/(edge-left)*(end-first);
+        const idx=rows.findIndex(r=>r[0]<=t&&t<r[0]+interval);
+        if(idx<0)return hide();
+        inspect(idx,cy);
+      }
+      svg.onpointerdown=svg.onpointermove=pointer;
+      svg.onpointerleave=e=>{if(e.pointerType!=='touch')hide();};
+      svg.onpointercancel=svg.onblur=hide;
+      svg.onkeydown=e=>{
+        if(e.key==='Escape')hide();
+        if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+          e.preventDefault();
+          inspect(selected+(e.key==='ArrowLeft'?-1:1));
+        }
+      };
+      for(const b of el.querySelectorAll('button[data-move]')){
+        b.onclick=()=>{
+          const action=b.dataset.move;
+          if(action==='fit'){view.limit=Infinity;view.offset=0;}
+          if(action==='prev'||action==='next')view.offset+=(action==='prev'?1:-1)*Math.ceil(n/2);
+          if(action==='in')view.limit=Math.max(6,Math.ceil(n/2));
+          if(action==='out')view.limit=n*2>=all.length?Infinity:2*n;
+          render();
+        };
+      }
+      info(rows[selected]);
+    }
+    render();
+    if(window.ResizeObserver){
+      const observer=new ResizeObserver(()=>{
+        if(!el.isConnected)return observer.disconnect();
+        if(Math.floor(el.getBoundingClientRect().width)!==lastWidth)render();
+      });
+      observer.observe(el);
+      el._dealResize=observer;
+    }
+  };
+})();
+
+;
+(() => {
+  'use strict';
+  const $=sel=>root.querySelector(sel);
+  const esc=s=>String(s??'').replace(/[<>"'&]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'}[c]));
+  const valid=Number.isFinite;
+  const n=(v,d=2)=>valid(v)?v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}):'—';
+  const price=v=>valid(v)?String(Number(v.toPrecision(8))):'—';
+  const sign=(v,d=2)=>valid(v)?(v>0?'+':'')+n(v,d):'—';
+  const color=v=>v>0?'pf-up':v<0?'pf-down':'pf-neutral';
+  const gain=(v,d=2)=>`<span class="${color(v)}">${sign(v,d)}</span>`;
+  const pad=x=>String(x).padStart(2,'0');
+  function dt(t,mode='both'){
+    if(!t)return '—';
+    const z=new Date((t+10800)*1000);
+    const date=pad(z.getUTCDate())+'.'+pad(z.getUTCMonth()+1);
+    const time=pad(z.getUTCHours())+':'+pad(z.getUTCMinutes());
+    return mode==='time'?time:mode==='date'?date:mode==='full'?date+' '+time+':'+pad(z.getUTCSeconds()):date+' '+time;
+  }
+  function duration(seconds){
+    if(!valid(seconds))return '—';
+    let v=Math.floor(Math.abs(seconds));
+    if(v<60)return v+'s';
+    return (v>=86400?Math.floor(v/86400)+'d ':'')+(v>=3600?Math.floor(v/3600)%24+'h ':'')+Math.floor(v/60)%60+'m';
+  }
+  const tag=(v,c='')=>`<span class="pf-tag ${c}">${esc(v)}</span>`;
+  const stat=(l,v)=>`<div><small>${l}</small><b>${v}</b></div>`;
+  const row=(l,v)=>`<div class="pf-row"><span>${l}</span><b>${v}</b></div>`;
+  const btn=(act,arg,text,on)=>`<button type="button" class="pf-btn" data-pf="${act}" data-arg="${esc(arg)}" ${on==null?'':`aria-pressed="${on}"`}>${text}</button>`;
+  const grid=(s,cl='')=>`<div class="pf-flex pf-between ${cl}">${s}</div>`;
+  const divider='<div class="pf-divider"></div>';
+  const human=k=>({unlock:'Unlock',bithumb:'Bithumb',bithumb_retry:'Bithumb retry',upbit:'Upbit',delist:'Delisting',futures:'Futures delisting'})[k]||esc(k);
+  const symbol=t=>esc(t.symbol?.replace(/USDT$/,''));
+  let root,api,payload,mode='ledger',selected,interval=900,pending=false,updated=0,from=0,seriesObserver,err=false;
+  const bars=new Map();
+  const now=()=>payload.time+(Date.now()-from)/1000;
+  const pos=t=>t.phase==='open'?payload.account.positions.find(p=>p.symbol===t.symbol&&p.qty<0&&Math.abs(p.qty+t.remaining)<1e-7):null;
+  const isLive=t=>t.phase==='open';
+  function result(t){
+    if(!isLive(t))return t.net;
+    const p=pos(t);
+    if(!p||![p.unrealized,p.funding,p.taker,p.commission,p.notional].every(valid))return null;
+    let closed=0;
+    for(const a of t.partials){
+      if(![a.qty,a.price].every(valid))return null;
+      closed+=(t.entry-a.price)*a.qty;
+    }
+    return closed+p.unrealized+p.funding-p.commission-p.notional*p.taker;
+  }
+  function curve(w){
+    if(mode==='realized'){
+      const list=payload.trades.filter(x=>!isLive(x)&&valid(x.net)).sort((a,b)=>a.exit_ts-b.exit_ts);
+      if(!list.length)return [];
+      let sum=0;
+      return [[list[0].entry_ts,0],...list.map(x=>[x.exit_ts,sum+=x.net])];
+    }
+    return w[mode]||[];
+  }
+  function drawCurve(){
+    const el=$('.pf-equity');
+    if(!el)return;
+    const seq=curve(payload.account);
+    let W=Math.floor(el.clientWidth),H=el.clientHeight;
+    if(W<1)return;
+    if(seq.length<2){
+      el.innerHTML=`<div class="pf-empty">${seq.length?'First snapshot saved · waiting for the next measurement':'No verified history available yet'}</div>`;
+      return;
+    }
+    const l=2,r=W-60,b=H-24,a=14;
+    const vals=seq.map(p=>p[1]),lo=Math.min(...vals),hi=Math.max(...vals),start=seq[0][0],end=seq.at(-1)[0];
+    const spread=Math.max(hi-lo,.01);
+    const x=t=>l+(r-l)*(t-start)/Math.max(1,end-start);
+    const y=v=>a+(b-a)*(.5+((lo+hi)*.5-v)/spread);
+    const col=mode==='ledger'?'#81b5ff':vals.at(-1)>=vals[0]?'#31d6a4':'#ff8192';
+    const line=seq.map(([t,v],i)=>(i===0?`M${x(t)} ${y(v)}`:mode==='history'?` L${x(t)} ${y(v)}`:` H${x(t)} V${y(v)}`)).join('');
+    const ticks=[0,.5,1].map(f=>{
+      const v=(hi+lo)/2+spread*(.5-f),vy=y(v);
+      return `<path d="M${l} ${vy}H${r}" stroke="#2b3c52" stroke-dasharray="3 4"/><text x="${W-1}" text-anchor="end" y="${vy+4}">${n(v,spread<.1?3:2)}</text>`;
+    }).join('');
+    const times=(W<350?[0,1]:[0,.5,1]).map(f=>`<text x="${l+f*(r-l)}" y="${H-5}" text-anchor="${f===0?'start':f===1?'end':'middle'}">${dt(start+(end-start)*f,end-start>86400?'both':'time')}</text>`).join('');
+    el.innerHTML=`<svg width="${W}" height="${H}" fill="#9aafc6" role="img" aria-label="USDT balance from ${n(vals[0])} to ${n(vals.at(-1))}">
+     <defs><linearGradient id="pf-fill" x1="0" x2="0" y1="0" y2="1"><stop stop-color="${col}" stop-opacity=".28"/><stop offset="1" stop-color="${col}" stop-opacity=".01"/></linearGradient></defs>
+     ${ticks}${times}<path fill="url(#pf-fill)" d="${line} V${b} H${l} Z"/><path d="${line}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round"/>
+     <circle cx="${x(end)}" cy="${y(vals.at(-1))}" r="3" fill="${col}"/><g visibility="hidden"><path d="M0 ${a}V${b}" stroke="#bed2ed" stroke-dasharray="3 2"/><circle fill="${col}" r="4" stroke="#101925" stroke-width="1.5"/></g></svg><span class="pf-tip" hidden></span>`;
+    const cursor=el.querySelector('g'),tip=el.querySelector('.pf-tip');
+    const move=e=>{
+      const u=e.clientX-el.getBoundingClientRect().left;
+      let i=0;
+      for(let j=1;j<seq.length;j++)if(Math.abs(x(seq[j][0])-u)<Math.abs(x(seq[i][0])-u))i=j;
+      const [t,v]=seq[i];
+      cursor.setAttribute('transform',`translate(${x(t)},0)`);
+      cursor.querySelector('circle').setAttribute('cy',y(v));
+      cursor.setAttribute('visibility','visible');
+      tip.textContent=dt(t,'full')+' · '+n(v,4);
+      tip.hidden=false;
+      tip.style.left=Math.max(0,Math.min(W-tip.offsetWidth,x(t)-tip.offsetWidth*.5))+'px';
+    };
+    el.onpointermove=el.onpointerdown=move;
+    el.onpointerleave=()=>{cursor.setAttribute('visibility','hidden');tip.hidden=true;};
+  }
+  function balanceChart(w){
+    const labels={ledger:'Wallet',history:'Equity',realized:'Closed PnL'};
+    const hints={ledger:'USDⓈ-M wallet · includes transfers, fees and funding',history:'Spot + USDT futures equity · observed snapshots',realized:'Cumulative net · closed trades across all versions'};
+    const seq=curve(w);
+    const change=seq.length>1?seq.at(-1)[1]-seq[0][1]:null;
+    const last=seq.at(-1)?.[1];
+    return `${grid(`<div class="pf-tabs">${Object.entries(labels).map(([v,k])=>btn('curve',v,k,mode===v)).join('')}</div>
+    <div class="pf-flex"><strong>${n(last)}</strong><small>USDT</small><span title="Change over the displayed period">${gain(change)}</span></div>`)}
+    <div class="pf-equity"></div>
+    ${grid(`<span class="pf-note">${hints[mode]}</span><small>${seq.length?dt(seq[0][0],'date')+' – '+dt(seq.at(-1)[0],'date'):''}</small>`)}`;
+  }
+  function walletCard(){
+    const w=payload.account;
+    const stale=err||!w.updated||now()-w.updated>135;
+    const closed=payload.trades.filter(x=>!isLive(x));
+    const pnl=closed.every(x=>valid(x.net))&&payload.updated?closed.reduce((v,t)=>v+t.net,0):null;
+    const warnings=[
+      err?'Connection interrupted. Last snapshot shown.':stale?'Wallet update delayed. Values may be stale.':'',
+      !payload.journal_at||now()-payload.journal_at>180?'Trade journal delayed. Check the exchange before relying on position data.':'',
+      w.spot_status==='unavailable'?'Spot unavailable. Showing futures equity only.':w.spot_status==='partial'?'Some spot assets lack a USDT quote. They are excluded.':'',
+      w.warnings&&w.spot_status==='ok'?'Incomplete account data. Some costs or assets may be missing.':'',
+      w.updated&&payload.updated&&(payload.trades.some(x=>isLive(x)&&!pos(x))||w.positions.some(p=>!payload.trades.some(t=>pos(t)===p)))?'Exchange and bot position snapshots differ. Exchange positions are listed in the breakdown.':'',
+      payload.invalid?'Trade journal has incomplete records.':'',
+      payload.live?.status&&payload.live.status!=='Running'?('Bot · '+esc(payload.live.status)):'',
+      payload.trades.some(t=>isLive(t)&&!t.stop_verified)?'An open position has no confirmed stop in the last journal snapshot.':''
+    ].filter(Boolean);
+    return `<section class="pf-card">
+      ${grid(`<span class="pf-flex"><span class="${stale?'pf-gold':'pf-up'}"><i class="pf-pip"></i><b>${stale?'Delayed':'Live'}</b></span><b>Binance</b> <span class="pf-mut">· Spot &amp; USDⓈ-M</span>${payload.live?.name?tag(payload.live.name+" · "+payload.live.status,payload.live.status==="Running"?"pf-up":"pf-gold"):""}</span>
+       <span class="pf-flex"><small>${dt(w.updated,'full')} MSK</small>${btn('refresh','','↻ Refresh')}</span>`,'pf-top')}
+      ${warnings.length?`<div class="pf-warn" role="status">${warnings.join(' ')}</div>`:''}
+      <div class="pf-grid">
+        <div class="pf-pad pf-summary">
+          ${grid(`<span class="pf-kicker">${w.equity==null?'USDT futures equity':w.spot_status==='partial'?'Priced equity':'Total equity'}</span><div class="pf-tabs">${btn('jump','pf-agenda','Schedule ↓')}${btn('jump','pf-journal','Log ↓')}${btn('jump','paper','Paper ↓')}</div>`)}
+          <div class="pf-flex"><span class="pf-big">${n(w.equity??w.futures_equity)}</span><span class="pf-unit">USDT</span></div>
+          <div class="pf-flex" style="margin-top:5px"><b>${gain(w.unrealized)}</b><small>Open PnL</small><span class="pf-mut">·</span><b>${gain(pnl)}</b><small>Closed net (${closed.length})</small></div>
+          ${divider}
+          <div class="pf-stats">${stat('Futures wallet',n(w.wallet))}${stat('Available USDⓈ-M',n(w.available))}${stat('Initial margin',n(w.margin))}${stat('Spot value',n(w.spot_value))}${stat('Futures equity',n(w.futures_equity))}${stat('Open positions',w.updated?w.positions.length:'—')}</div>
+        </div>
+        <div class="pf-plot">${balanceChart(w)}</div>
+      </div>
+      <details class="pf-info" data-persist="wallet"><summary>Balances &amp; calculation</summary>
+        <div>
+        ${row('USDⓈ-M wallet + open PnL',n(w.wallet,6)+' '+gain(w.unrealized,6))}
+        ${row('Spot · estimated at best bid',n(w.spot_value,6))}
+        ${w.spot.map(s=>row(`${esc(s.asset)} · ${price(s.free)} free / ${price(s.locked)} locked`,n(s.value,6))).join('')}
+        ${w.positions.map(p=>row(`${esc(p.symbol)} · ${price(p.qty)} @ ${price(p.entry)}`,gain(p.unrealized,6))).join('')}
+        <div class="pf-note">USDT only on USDⓈ-M. Spot uses USDT quotes. Closed PnL includes fees and funding across bot versions. It is already in the wallet. Open PnL uses mark price before exit costs. Equity history begins with the first complete snapshot. Wallet history includes transfers.</div>
+        </div></details>
+    </section>`;
+  }
+  function estimates(t){
+    const p=pos(t),open=isLive(t),net=result(t);
+    const paid=open?p?.commission??t.entry_fee:t.fees;
+    const est=p&&valid(p.taker)&&valid(p.notional)?p.taker*p.notional:null;
+    const carry=open?p?.funding:t.funding;
+    const mark=open?p?.mark:t.exit;
+    const liveStop=t.stop_verified&&now()-payload.journal_at<180;
+    const ratio=valid(net)&&t.notional?net/t.notional*100:null;
+    const when=open?t.planned_exit:t.exit_ts,remain=when?when-now():null;
+    const width=t.planned_exit>t.entry_ts?Math.min(100,Math.max(0,100*((open?now():t.exit_ts)-t.entry_ts)/(t.planned_exit-t.entry_ts))):0;
+    const exitVal=open&&!liveStop?'Check stop':price(t.stop);
+    return `<div><div class="pf-kicker">${open?'Est. net at mark':'Realized net'} · USDT</div>
+      <div class="pf-flex"><span class="pf-number">${gain(net)}</span><b>${valid(ratio)?gain(ratio)+'%':''}</b></div>
+      ${row('Entry notional',n(t.notional))}${row(open?'Open quantity':'Entry quantity',price(open?t.remaining:t.qty)+' '+symbol(t))}
+      ${row(open?'Unrealized PnL':'Gross PnL',gain(open?p?.unrealized:t.gross,4))}
+      ${open&&t.partials.length?row('Realized gross',gain(t.partials.reduce((v,a)=>v+(t.entry-a.price)*a.qty,0),4)):''}
+      ${row('Fees paid',valid(paid)?gain(-paid,4):'—')}
+      ${open?row('Est. taker fee to close',valid(est)?gain(-est,4):'—'):''}
+      ${row('Funding',gain(carry,4))}
+      <div class="pf-note" style="margin-top:6px">${open?'Based on mark price. Actual fills and slippage may differ.':'Net return on entry notional, after fees and funding.'}</div>
+      </div>${divider}<div>
+      <div class="pf-kicker" style="margin-bottom:6px">${open?'Exit plan':'Execution'} · MSK</div>
+      ${row('Entry',`<span class="pf-blue">${price(t.entry)}</span>`)}
+      ${row(open?'Mark price':'Exit fill',price(mark))}
+      ${open?row('Exchange break-even',price(p?.break_even)):''}
+      ${row(open?'Protective stop':'Planned stop',`<span class="${open&&!liveStop?'pf-gold':'pf-down'}">${exitVal}</span>`)}
+      ${open?row('Liquidation price',price(p?.liquidation)):row('Reason',esc(t.reason||'—'))}
+      ${row('Planned exit',`<span class="pf-gold">${dt(t.planned_exit)}</span>`)}
+      <div class="pf-progress"><span style="width:${width}%"></span></div>
+      ${grid(`<small>${duration((open?now():t.exit_ts)-t.entry_ts)} held</small><small>${open?(remain>0?duration(remain)+' left':'Check timing'):'Closed '+dt(t.exit_ts)}</small>`)}
+      </div>`;
+  }
+  function trail(t){
+    const p=pos(t), open=isLive(t);
+    const mark=open?p?.mark:t.exit;
+    const tag=(k,main,small,col)=>`<div style="border-color:${col}"><small>${k}</small><b>${main}</b><small>${small}</small></div>`;
+    const delay=t.entry_ts-t.due;
+    return `<div class="pf-trail">
+      ${tag(human(t.kind)+' · signal due',dt(t.due),t.event?'Event '+dt(t.event):esc(t.version),'#6284a8')}
+      ${tag('Sold short',price(t.entry),dt(t.entry_ts,'full')+(t.due&&delay>0?' · +'+duration(delay):''),'#74abff')}
+      ${tag(open?'Mark':'Bought back',price(mark),dt(open?payload.account.updated:t.exit_ts,'full'),'#31d6a4')}
+      ${tag(open?'Buy back · plan':'Original plan',dt(t.planned_exit),open?'Earlier if rules trigger':esc(t.reason||'Closed'),'#f7c973')}</div>`;
+  }
+  function details(t){
+    const p=pos(t);
+    const fees=isLive(t)?p?.commission??t.entry_fee:t.entry_fee;
+    return `<details class="pf-info" data-persist="detail-${esc(t.id)}"><summary>Execution details · ${esc(t.version)}</summary><div>
+      ${row('Order due · MSK',dt(t.due,'full'))}${row('Entry fill · MSK',dt(t.entry_ts,'full'))}
+      ${row('Entry quantity × price',price(t.qty)+' × '+price(t.entry))}
+      ${row(t.partials.length&&isLive(t)?'Fees already paid':'Entry fee',n(fees,8))}
+      ${t.partials.map(v=>row('Partial · '+dt(v.ts,'full'),price(v.qty)+' × '+price(v.price))).join('')}
+      ${t.stops.map(v=>row('Stop observed · '+dt(v.ts,'full'),price(v.price))).join('')}
+      ${!isLive(t)?row('Exit fill · MSK',dt(t.exit_ts,'full'))+row('Exit fee',n(t.exit_fee,8)):row('Taker rate',valid(p?.taker)?n(p.taker*100,4)+'%':'—')+row('Position value',n(p?.notional,6))}
+      ${row('Funding',n(isLive(t)?p?.funding:t.funding,8))}
+      ${row(isLive(t)?'Estimated net at mark':'Net',gain(result(t),8))}
+      <div class="pf-note">MSK · Contract candles use traded prices. The newest bar may still change. Stop history begins when first observed. Plan times do not guarantee a fill.</div>
+      </div></details>`;
+  }
+  function dealCard(t){
+    if(!t)return '<section class="pf-card pf-empty">No recorded trades yet</section>';
+    const p=pos(t),mark=isLive(t)?p?.mark:t.exit;
+    const change=valid(mark)?100*(mark-t.entry)/t.entry:null;
+    return `<section class="pf-card" id="pf-deal">
+      <div class="pf-tick"><div class="pf-tabs">${payload.trades.slice(0,20).map(d=>btn('select',d.id,`${isLive(d)?'<i class="pf-pip pf-up"></i>':''}${symbol(d)} ${gain(result(d))}`,d.id===t.id)).join('')}</div></div>
+      <div class="pf-deal"><div class="pf-room">
+        ${grid(`<div class="pf-flex"><span class="pf-name">${symbol(t)}<span class="pf-mut"> / USDT</span></span>${tag('SHORT','pf-short')}${tag(isLive(t)?'OPEN':'CLOSED',isLive(t)?'pf-up':'pf-mut')}<small>${human(t.kind)} · ${esc(t.version)}</small></div>
+          <div class="pf-tabs">${[[900,'15m'],[3600,'1h'],[14400,'4h']].map(([v,k])=>btn('interval',v,k,interval===v)).join('')}</div>`)}
+        <div class="pf-note" style="margin:5px 0 8px">${isLive(t)?'Mark':'Exit'} <b style="color:#e8f0fb">${price(mark)}</b> ${valid(change)?gain(change)+'% since entry':''} · MSK</div>
+        <div class="pf-candles" data-id="${esc(t.id)}"><div class="pf-empty">Loading candles…</div></div>
+        <div class="pf-note" style="margin:6px 0">Contract candles · ${dt(t.candles_at)} MSK${isLive(t)&&now()-t.candles_at>240?' · <span class="pf-gold">Delayed</span>':''} · ${isLive(t)?'Mark can differ from last trade.':'Actual fills shown.'}</div>
+      </div><div class="pf-side">${estimates(t)}</div></div>
+      ${trail(t)}${details(t)}
+    </section>`;
+  }
+  function schedule(){
+    const items=[...payload.trades.filter(isLive),...payload.queue].filter(t=>t.due||t.entry_ts);
+    const start=Math.min(payload.time,...items.map(x=>x.entry_ts||x.due));
+    const end=Math.max(start+3600,...items.map(x=>x.planned_exit||x.due||x.entry_ts));
+    const point=t=>Math.min(100,Math.max(0,100*(t-start)/(end-start)));
+    const tracks=items.map(x=>{
+      const a=x.entry_ts||x.due,b=x.planned_exit;
+      const amount=isLive(x)?n(x.notional):x.target===x.target_low?n(x.target):`${n(x.target_low)}–${n(x.target)}`;
+      const label=isLive(x)?'Open':x.status==='entering'?'Entering':'Queued';
+      return `<div style="padding:10px 0;border-top:1px solid var(--p-line)">
+        ${grid(`<span class="pf-flex"><b>${esc(x.symbol)}</b><small>${human(x.kind)}</small>${tag(label,isLive(x)?'pf-up':'pf-blue')}</span><b>${amount} <small>USDT</small></b>`)}
+        <div style="position:relative;background:#233348;height:7px;border-radius:4px;margin:10px 0">
+          <div style="position:absolute;height:7px;top:0;left:${point(a)}%;width:${b?Math.max(.4,point(b)-point(a)):.4}%;background:${isLive(x)?'#31d6a4':'#659ae2'};border-radius:3px"></div>
+          <div style="position:absolute;left:${point(payload.time)}%;height:15px;top:-4px;border-left:1px dashed white"></div>
+        </div>${grid(`<small>${isLive(x)?'Filled':'Due'} ${dt(a)}</small><small>Exit plan ${dt(b)}</small>`)}
+      </div>`;
+    }).join('');
+    return `<section id="pf-agenda" class="pf-card pf-pad">
+      ${grid(`<b class="pf-title">Trade calendar</b><small>MSK · ${dt(start,'date')} – ${dt(end,'date')}</small>`)}
+      <div class="pf-note" style="margin-top:5px">Dashed line · now. Queued sizes are estimates before slot, book and account checks.</div>
+      <div class="pf-calendar">${tracks||'<div class="pf-empty">No scheduled trades</div>'}</div>
+    </section>`;
+  }
+  function journal(){
+    const list=payload.trades.filter(t=>!isLive(t)).sort((a,b)=>b.exit_ts-a.exit_ts);
+    const total=k=>list.every(t=>valid(t[k]))?list.reduce((v,t)=>v+t[k],0):null;
+    const wins=list.filter(t=>t.net>0).length;
+    return `<section id="pf-journal" class="pf-card pf-pad">
+      ${grid(`<b class="pf-title">Closed trades</b><small>All versions · ${list.length} closed</small>`)}
+      <div class="pf-note" style="margin:5px 0 14px">Select a symbol to inspect its chart. Times in MSK.</div>
+      <div class="pf-stats">${stat('Net · USDT',gain(total('net')))}${stat('Gross PnL',gain(total('gross')))}${stat('Win rate',list.length?n(100*wins/list.length,1)+'%':'—')}${stat('Fees paid',n(total('fees'),4))}${stat('Funding',gain(total('funding'),4))}${stat('Wins / losses',`${wins} / ${list.filter(t=>t.net<0).length}`)}</div>
+      <div style="overflow:auto;margin-top:8px"><table class="pf-ledger">
+      <thead><tr><th>Market</th><th>Entry</th><th>Exit</th><th class="pf-extracol">Held</th><th>Net</th></tr></thead>
+      <tbody>${list.map(t=>`<tr><td>${btn('select',t.id,symbol(t)+' ↗')}<br><small>${esc(t.version)}</small></td>
+        <td>${price(t.entry)}<br><small>${dt(t.entry_ts)}</small></td><td>${price(t.exit)}<br><small>${dt(t.exit_ts)}</small></td>
+        <td class="pf-extracol">${duration(t.exit_ts-t.entry_ts)}</td><td><b>${gain(t.net)}</b><br><small>${t.notional&&valid(t.net)?sign(t.net/t.notional*100,1)+'%':'—'}</small></td></tr>`).join('')}</tbody></table>
+      </div>
+      ${list.length?'<p class="pf-note">Returns use original position size. Realized net includes trading fees and funding.</p>':''}
+    </section>`;
+  }
+  async function paint(t){
+    const el=$('.pf-candles');
+    if(!el||!t)return;
+    const saved=bars.get(t.id);
+    let candles=saved?.candles;
+    try{
+      if(!candles||saved.candles_at!==t.candles_at){
+        const r=await api('/api/portfolio?chart='+encodeURIComponent(t.id));
+        if(!Array.isArray(r.candles))throw Error();
+        if(bars.size>24)bars.clear();
+        bars.set(t.id,r);candles=r.candles;
+      }
+    }catch{
+      if(el.isConnected)el.innerHTML='<div class="pf-empty">Chart unavailable. Retry with Refresh.</div>';
+      return;
+    }
+    if(!el.isConnected||t.id!==selected)return;
+    window.drawDealChart(el,{candles,qty:t.qty,entryTime:t.entry_ts,entryPrice:t.entry,
+      exitTime:t.exit_ts,exitPrice:t.exit,stop:isLive(t)&&!t.stop_verified?null:t.stop,
+      mark:pos(t)?.mark,planTime:t.planned_exit,partials:t.partials,stops:t.stops,interval});
+  }
+  function render(jump=false){
+    if(!payload||!root?.isConnected)return;
+    const t=payload.trades.find(t=>t.id===selected)||payload.trades[0];
+    selected=t?.id;
+    const expanded=new Set([...root.querySelectorAll('details[open]')].map(e=>e.dataset.persist));
+    const prevScroll=$('.pf-tick')?.scrollLeft;
+    const focus=root.contains(document.activeElement)?document.activeElement?.dataset:null;
+    const oldHeight=$('.pf-candles')?.offsetHeight;
+    $('.pf-candles')?._dealResize?.disconnect();
+    root.innerHTML=walletCard()+dealCard(t)+`<div class="pf-span">${schedule()}${journal()}</div>`;
+    root.dataset.built='yes';
+    if(oldHeight&&$('.pf-candles'))$('.pf-candles').style.minHeight=oldHeight+'px';
+    for(const d of root.querySelectorAll('details'))d.open=expanded.has(d.dataset.persist);
+    if(prevScroll&&$('.pf-tick'))$('.pf-tick').scrollLeft=prevScroll;
+    const pick=$('.pf-tick [aria-pressed=true]');
+    if(pick)pick.parentElement.scrollTop=pick.offsetTop-pick.parentElement.offsetTop-34;
+    if(pick){
+      const bar=$('.pf-tick');
+      const delta=pick.getBoundingClientRect().left-bar.getBoundingClientRect().left;
+      if(delta<0||delta+pick.clientWidth>bar.clientWidth)bar.scrollLeft+=delta-10;
+    }
+    if(focus?.pf)Array.from(root.querySelectorAll('[data-pf]')).find(el=>el.dataset.pf===focus.pf&&el.dataset.arg===focus.arg)?.focus({preventScroll:true});
+    seriesObserver?.disconnect();
+    if(window.ResizeObserver){
+      seriesObserver=new ResizeObserver(drawCurve);
+      seriesObserver.observe($('.pf-plot'));
+    }
+    drawCurve();
+    paint(t).finally(()=>{if($('.pf-candles'))$('.pf-candles').style.minHeight='';});
+    if(jump)$('#pf-deal')?.scrollIntoView({block:'start'});
+  }
+  async function refresh(forced=false){
+    if(pending||!root?.isConnected||document.hidden||(!forced&&Date.now()-updated<18500))return;
+    pending=true;
+    const button=$('[data-pf=refresh]');
+    if(button)button.disabled=true;
+    try{
+      const data=await api('/api/portfolio');
+      if(!data?.account||!(data.account.updated||data.updated))throw Error('Missing snapshot');
+      const changed=forced||err||!payload||data.updated!==payload.updated||data.account.updated!==payload.account.updated||data.live?.status!==payload.live?.status||now()-data.account.updated>135||now()-data.journal_at>180;
+      payload=data;from=Date.now();err=false;
+      if(changed||!root.dataset.built)render();
+    }catch(e){
+      err=true;
+      if(payload)render();
+      else if(root?.isConnected)root.innerHTML=`<div class="pf-card pf-warn">Portfolio unavailable · last bot journal below. ${btn('refresh','','Retry')}</div>`;
+    }finally{
+      pending=false;updated=Date.now();
+      if(button)button.disabled=false;
+    }
+  }
+  function event(e){
+    const act=e.target.closest('button[data-pf]')?.dataset;
+    if(!act)return;
+    const v=act.arg;
+    if(act.pf==='refresh')return refresh(true);
+    if(act.pf==='jump'){
+      const to=v==='paper'?document.querySelector('[data-scope], .filters')?.closest('.card'):$('#'+v);
+      if(to){to.style.scrollMarginTop='70px';to.scrollIntoView({block:'start'});}
+      return;
+    }
+    if(act.pf==='curve'){
+      mode=v;$('.pf-plot').innerHTML=balanceChart(payload.account);drawCurve();
+      return;
+    }
+    if(act.pf==='select'){
+      if(selected!==v)interval=900;
+      selected=v;render(!!e.target.closest('#pf-journal'));
+    }
+    if(act.pf==='interval'){
+      interval=Number(v);
+      root.querySelectorAll('[data-pf=interval]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.arg===v)));
+      paint(payload.trades.find(x=>x.id===selected));
+    }
+  }
+  window.mountPortfolio=(node,request)=>{
+    if(!node)return;
+    api=request;
+    if(node!==root){
+      root=node;
+      root.addEventListener('click',event);
+      if(payload)render();
+    }
+    refresh();
+  };
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh(true);});
+  setInterval(()=>refresh(),20000);
+})();
+
+})();
 nav(); refresh(); setInterval(refresh, 5000);
 </script>
 </body>
