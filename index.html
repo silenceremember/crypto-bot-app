@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-build="f952f769ac480b40">
+<html lang="en" data-build="7637f2c298d8ebac">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -672,6 +672,9 @@ nav button { flex:1; padding:11px 4px }
   const rating=t=>valid(t.rating)?`<span class="pf-rating" title="Rating at signal time">${rateText(t)}</span>`:'';
   const asset=t=>esc(t.symbol?.replace(/USDT$/,''));
   const symbol=t=>(t.flash===true?'<span class="pf-gold" role="img" aria-label="Flash signal" title="Flash signal">⚡</span>':'')+asset(t);
+  // Telegram may deliver a fill before the chart reader publishes the next snapshot.
+  const tradeId=new URLSearchParams(window.location.search).get('trade');
+  let linked=/^[a-f0-9]{20}$/.test(tradeId)?tradeId:null;
   let root,api,payload,mode='ledger',selected,interval=900,pending=false,updated=0,from=0,seriesObserver,err=false;
   const bars=new Map();
   const now=()=>payload.time+(Date.now()-from)/1000;
@@ -898,6 +901,9 @@ nav button { flex:1; padding:11px 4px }
       </div></details>`;
   }
   function dealCard(t){
+    if(linked)return `<section class="pf-card pf-pad" id="pf-deal">
+      <span role="status">Linked trade missing from the latest snapshot. Checking automatically…</span>
+      ${btn('select','','Show latest trade')}</section>`;
     if(!t)return '<section class="pf-card pf-empty">No trades yet</section>';
     const open=payload.trades.filter(isLive);
     const choices=isLive(t)?open:[...open,t];
@@ -1054,7 +1060,9 @@ nav button { flex:1; padding:11px 4px }
   }
   function render(jump=false){
     if(!payload||!root?.isConnected)return;
-    const t=payload.trades.find(t=>t.id===selected)||payload.trades[0];
+    if(linked&&!root.dataset.built)jump=true;
+    const t=payload.trades.find(t=>t.id===(linked||selected))||(linked?null:payload.trades[0]);
+    if(t)linked=null;
     selected=t?.id;
     const expanded=new Set([...root.querySelectorAll('details[open]')].map(e=>e.dataset.persist));
     const prevScroll=$('.pf-tick')?.scrollLeft;
@@ -1125,6 +1133,7 @@ nav button { flex:1; padding:11px 4px }
       return;
     }
     if(act.pf==='select'){
+      linked=null;
       if(selected!==v)interval=900;
       selected=v;render(!!e.target.closest('#pf-journal,#pf-agenda'));
     }
