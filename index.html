@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="ru" data-build="1ae8a4a9cb648240">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -187,6 +187,7 @@ nav {
 nav button { flex:1; padding:11px 4px }
 #err { display:none; background:var(--bad); color:var(--strong); padding:10px 12px; overflow-wrap:anywhere }
 #mini-warn { padding:9px 0; overflow-wrap:anywhere }
+#panel-update:not([hidden]) { display:block; width:100%; padding:10px; background:var(--soft); color:var(--acc) }
 .gauges { display:flex; flex-wrap:wrap; gap:6px; margin:8px 0 10px }
 .chips { display:flex; gap:4px; flex-wrap:wrap; margin-top:3px }
 .chips .pill { font-weight:500; font-size:11px }
@@ -223,6 +224,11 @@ nav button { flex:1; padding:11px 4px }
 .rule-fail { border-left-color:var(--bad) }
 .rule-collecting { border-left-color:var(--acc) }
 .filters { margin-bottom:8px }
+@media (max-width:760px) {
+  .filters { display:flex; flex-wrap:wrap; gap:4px }
+  .filters button { flex:1 0 auto; padding-inline:4px; font-size:11px }
+  .st .marks { grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr)) }
+}
 
 .real-pnl { margin-top:4px }
 .position {
@@ -238,9 +244,10 @@ nav button { flex:1; padding:11px 4px }
 </head>
 <body>
 <div id="err"></div>
+<button id="panel-update" hidden type="button">Обновить панель ↻</button>
 <nav><div id="tabs"></div><span id="entry-state" role="status"></span></nav>
 <main id="view"><p class="mut">Loading…</p></main>
-<script>(()=>{const sheet=document.createElement('style');sheet.textContent="/* One live portfolio for the desktop and Telegram overview. */\n#portfolio{--p-line:var(--line);color:var(--fg);font-size:13px;line-height:1.45;\n  container:portfolio / inline-size;min-width:0;isolation:isolate}\n#portfolio[data-built]+.live,#portfolio[data-built]+.main-card{display:none}\n#portfolio .pf-card{overflow:hidden}\n#portfolio .pf-pad{padding:18px 20px}\n#portfolio [hidden]{display:none!important}\n#portfolio :is(.pf-up,.pf-down,.pf-neutral){font-style:normal}\n#portfolio .pf-up{color:var(--ok)}#portfolio .pf-down{color:var(--bad)}\n#portfolio .pf-blue{color:var(--acc)}#portfolio .pf-gold{color:var(--warn)}\n#portfolio .pf-mut,#portfolio small{color:var(--mut);font-size:12px}\n#portfolio strong{font-weight:650}#portfolio b{font-weight:620}\n#portfolio .pf-flex{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}\n#portfolio .pf-between{justify-content:space-between}\n#portfolio .pf-title{font-size:16px;font-weight:650;letter-spacing:-.25px}\n#portfolio .pf-kicker{font-size:11px;font-weight:650;letter-spacing:.085em;text-transform:uppercase;color:var(--mut)}\n#portfolio .pf-pip{background:currentColor;border-radius:50%;height:7px;width:7px;display:inline-block;margin-right:6px;vertical-align:1px}\n#portfolio button:focus-visible,#portfolio summary:focus-visible{outline-offset:-2px}\n#portfolio .pf-btn{color:var(--mut);background:none;padding:6px 10px;font-weight:550;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:6px}\n#portfolio .pf-btn:where(:hover){color:var(--fg);background:var(--soft)}\n#portfolio .pf-btn:disabled{opacity:.55}\n#portfolio .pf-tabs{display:flex;align-items:center;gap:3px;flex-wrap:wrap}\n#portfolio .pf-top{border-bottom:1px solid var(--line);min-height:44px;padding:8px 20px;background:#142032}\n#portfolio .pf-top .pf-btn{padding:4px 8px}\n#portfolio .pf-grid{display:grid;grid-template-columns: minmax(0, .92fr) minmax(0,1.3fr)}\n#portfolio .pf-grid>div{min-width:0}\n#portfolio .pf-summary{background:linear-gradient(115deg,#16263b 0%,var(--card) 85%)}\n#portfolio .pf-big{font-size:clamp(31px,4cqw,43px);line-height:1.12;font-weight:650;letter-spacing:-1.6px}\n#portfolio .pf-unit{font-size:15px;letter-spacing:.02em;color:var(--mut);font-weight:500;align-self:flex-end;margin-bottom:4px}\n#portfolio .pf-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px 10px}\n#portfolio .pf-stats b,#portfolio .pf-stats small{display:block;overflow-wrap:anywhere}\n#portfolio .pf-stats b{font-size:16px}\n#portfolio .pf-divider{height:1px;background:var(--line);margin:14px 0}\n#pf-budget{border-top:1px solid var(--line);font-variant-numeric:tabular-nums}\n#portfolio .pf-allocation{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.3fr);align-items:center}\n#portfolio .pf-allocation>div{padding:14px 20px 9px}\n#portfolio .pf-stack{display:flex;overflow:hidden;height:8px;margin:9px 0 7px;border-radius:4px;background:var(--line)}\n#portfolio .pf-keys{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:12px}\n#portfolio .pf-context{padding:0 20px 12px}\n#portfolio .pf-context b{color:var(--fg)}\n#portfolio .pf-skips{border-top:1px solid var(--line);margin-top:5px;padding-top:13px}\n#portfolio .pf-last-skip{padding:9px 12px;margin:10px 0;background:var(--soft);border-radius:8px}\n#portfolio .pf-skips .pf-info{padding:0}\n#portfolio .pf-skip{padding:7px 0;border-top:1px solid var(--line)}\n#portfolio .pf-skip small{display:block}\n#portfolio .pf-plot{border-left:1px solid var(--line);padding:15px 20px 10px}\n#portfolio .pf-equity{position:relative;touch-action:pan-y;height:137px;margin-top:3px;font-size:11px}\n#portfolio .pf-equity svg{overflow:visible}\n#portfolio .pf-tip{position:absolute;background:#21354e;color:#eef6ff;font-size:12px;top:2px;border:1px solid #395678;padding:4px 7px;border-radius:6px;pointer-events:none;white-space:nowrap}\n#portfolio .pf-warn{padding:10px 18px;font-size:12px;background:#382d1c;color:#ffd999;border-top:1px solid #52402c;overflow-wrap:anywhere}\n#portfolio details.pf-info{border-top:1px solid var(--line);font-size:12px;padding:0 20px}\n#portfolio .pf-info summary{font-weight:550;cursor:pointer;list-style:inside disclosure-closed;display:list-item;padding:10px 0;color:var(--acc)}\n#portfolio .pf-info[open] summary{list-style-type:disclosure-open}\n#portfolio .pf-info>div{padding-bottom:12px}\n#portfolio .pf-tick{padding:10px 18px;border-bottom:1px solid var(--line);overflow:auto;scrollbar-width:thin}\n#portfolio .pf-tick .pf-tabs{flex-wrap:nowrap}\n#portfolio .pf-tick .pf-btn{gap:8px;padding:8px 12px}\n#portfolio .pf-tick .pf-btn:not([aria-pressed=true]){background:var(--soft)}\n#portfolio .pf-name{font-weight:650;font-size:23px;letter-spacing:-.5px}\n#portfolio .pf-tag{font-size:11px;font-weight:650;letter-spacing:.04em;border-radius:4px;padding:3px 6px;background:#27384b}\n#portfolio .pf-short{color:#ffa3b2;background:#412434}\n#portfolio .pf-deal{display:grid;grid-template-columns:minmax(0,1fr) 292px}\n#portfolio .pf-deal>*{min-width:0}\n#portfolio .pf-room{padding:14px 18px 8px}\n#portfolio .pf-side{padding:18px;background:#142031;border-left:1px solid var(--line)}\n#portfolio .pf-row{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:4px 0}\n#portfolio .pf-row>span:first-child{color:var(--mut);font-size:12px}\n#portfolio .pf-row b{text-align:right;font-size:13px}\n#portfolio .pf-number{font-size:26px;font-weight:630;letter-spacing:-.55px;line-height:1.4}\n#portfolio .pf-progress{height:4px;border-radius:3px;background:#293b51;margin:8px 0}\n#portfolio .pf-progress>span{display:block;height:100%;border-radius:3px;background:var(--acc)}\n#portfolio .pf-trail{border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:16px 20px;gap:12px}\n#portfolio .pf-trail>div{padding-left:12px;border-left:2px solid #415976}\n#portfolio .pf-trail b{font-size:15px;display:block}\n#portfolio .pf-span{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}\n#portfolio .pf-calendar{display:flex;flex-direction:column;gap:0;margin-top:10px}\n#portfolio .pf-event{display:grid;align-items:center;grid-template-columns:96px 70px 1fr auto;gap:8px;padding:12px 0;border-top:1px solid var(--line)}\n#portfolio .pf-event>div>*{display:block}\n#portfolio .pf-ledger{width:100%;border-collapse:collapse;line-height:1.4;margin-top:10px}\n#portfolio .pf-ledger :is(td,th){border:0;border-top:1px solid var(--line);padding:10px 5px;text-align:right;font-size:12px;color:inherit;white-space:nowrap}\n#portfolio .pf-ledger th{color:var(--mut);font-weight:500;background:none}\n#portfolio .pf-ledger tr>:first-child{text-align:left;padding-left:0}\n#portfolio .pf-ledger tr>:last-child{padding-right:0}\n#portfolio .pf-ledger .pf-btn{padding:0 0 2px;color:var(--acc);font-size:13px}\n#portfolio .pf-ledger tr:hover{background:#1b2b3f}\n#portfolio .pf-note{font-size:12px;line-height:1.5;color:var(--mut)}\n#portfolio .pf-empty{color:var(--mut);padding:32px 12px;text-align:center}\n#portfolio :is([id=pf-deal],[id=pf-journal],[id=pf-agenda]){scroll-margin-top:70px}\n@container portfolio (max-width:980px){\n  #portfolio .pf-span,#portfolio .pf-deal{grid-template-columns:100%}\n  #portfolio .pf-span{gap:0}\n  #portfolio .pf-side{border-top:1px solid var(--line);border-left:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}\n  #portfolio .pf-side>.pf-divider{display:none}\n}\n@container portfolio (max-width:800px){\n  #portfolio .pf-grid{grid-template-columns:100%}\n  #portfolio .pf-allocation{grid-template-columns:100%}\n  #portfolio .pf-allocation .pf-stats{padding-top:2px}\n  #portfolio .pf-plot{border-left:none;border-top:1px solid var(--line)}\n  #portfolio .pf-trail{grid-template-columns:1fr 1fr}\n}\n@container portfolio (max-width:540px){\n  #portfolio .pf-allocation>div{padding:12px 13px 10px}\n  #portfolio .pf-allocation .pf-stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;align-items:end}\n  #portfolio .pf-allocation small{font-size:11px}\n  #portfolio .pf-context{padding:0 13px 10px}\n  #portfolio .pf-pad,#portfolio .pf-side,#portfolio .pf-trail,#portfolio .pf-plot{padding:13px}\n  #portfolio .pf-top{padding:8px 12px;gap:3px}\n  #portfolio .pf-top .pf-btn{padding:4px 6px}\n  #portfolio .pf-btn{padding:6px 8px}\n  #portfolio .pf-equity{height:125px}\n  #portfolio .pf-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}\n  #portfolio .pf-stats b,#portfolio .pf-trail b{font-size:14px}\n  #portfolio .pf-side{display:block}#portfolio .pf-side>.pf-divider{display:block}\n  #portfolio .pf-name{font-size:20px}\n  #portfolio .pf-tick{padding:8px}\n  #portfolio .pf-tick .pf-tabs{flex-wrap:wrap;gap:4px;max-height:116px;overflow:auto}\n  #portfolio .pf-tick .pf-btn{padding:8px 5px;flex:1 0 42%;gap:6px}\n  #portfolio .pf-top .pf-flex{justify-content:space-between;width:100%}\n  #portfolio .pf-room{padding:12px 9px 5px}\n  #portfolio details.pf-info{padding:0 13px}\n  #portfolio .pf-event{grid-template-columns:1fr auto;gap:4px 8px}\n  #portfolio .pf-event>div:nth-child(even){text-align:right}\n  #portfolio .pf-ledger th,#portfolio .pf-ledger td{padding:9px 2px;font-size:11px}\n  #portfolio .pf-ledger .pf-btn{font-size:12px}\n  #portfolio .pf-tag{font-size:10px}\n  #portfolio .pf-subhide{display:none}\n}\n@container portfolio (max-width:345px){\n  #portfolio .pf-btn{padding:6px}\n  #portfolio .pf-event{font-size:12px}\n  #portfolio .pf-note,#portfolio small,#portfolio .pf-mut{font-size:11px}\n  #portfolio .pf-top .pf-btn{padding:4px}\n  #portfolio .pf-ledger .pf-extracol{display:none}\n}\n";document.head.appendChild(sheet)})();
+<script>(()=>{const sheet=document.createElement('style');sheet.textContent="/* One live portfolio for the desktop and Telegram overview. */\n#portfolio{--p-line:var(--line);color:var(--fg);font-size:13px;line-height:1.45;\n  container:portfolio / inline-size;min-width:0;isolation:isolate}\n#portfolio[data-built]+.live,#portfolio[data-built]+.main-card{display:none}\n#portfolio .pf-card{overflow:hidden}\n#portfolio .pf-pad{padding:18px 20px}\n#portfolio [hidden]{display:none!important}\n#portfolio :is(.pf-up,.pf-down,.pf-neutral){font-style:normal}\n#portfolio .pf-up{color:var(--ok)}#portfolio .pf-down{color:var(--bad)}\n#portfolio .pf-blue{color:var(--acc)}#portfolio .pf-gold{color:var(--warn)}\n#portfolio .pf-mut,#portfolio small{color:var(--mut);font-size:12px}\n#portfolio strong{font-weight:650}#portfolio b{font-weight:620}\n#portfolio .pf-flex{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}\n#portfolio .pf-between{justify-content:space-between}\n#portfolio .pf-title{font-size:16px;font-weight:650;letter-spacing:-.25px}\n#portfolio .pf-kicker{font-size:11px;font-weight:650;letter-spacing:.085em;text-transform:uppercase;color:var(--mut)}\n#portfolio .pf-pip{background:currentColor;border-radius:50%;height:7px;width:7px;display:inline-block;margin-right:6px;vertical-align:1px}\n#portfolio button:focus-visible,#portfolio summary:focus-visible{outline-offset:-2px}\n#portfolio .pf-btn{color:var(--mut);background:none;padding:6px 10px;font-weight:550;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:6px}\n#portfolio .pf-btn:where(:hover){color:var(--fg);background:var(--soft)}\n#portfolio .pf-btn:disabled{opacity:.55}\n#portfolio .pf-tabs{display:flex;align-items:center;gap:3px;flex-wrap:wrap}\n#portfolio .pf-top{border-bottom:1px solid var(--line);min-height:44px;padding:8px 20px;background:#142032}\n#portfolio .pf-top .pf-btn{padding:4px 8px}\n#portfolio .pf-grid{display:grid;grid-template-columns: minmax(0, .92fr) minmax(0,1.3fr)}\n#portfolio .pf-grid>div{min-width:0}\n#portfolio .pf-summary{background:linear-gradient(115deg,#16263b 0%,var(--card) 85%)}\n#portfolio .pf-big{font-size:clamp(31px,4cqw,43px);line-height:1.12;font-weight:650;letter-spacing:-1.6px}\n#portfolio .pf-unit{font-size:15px;letter-spacing:.02em;color:var(--mut);font-weight:500;align-self:flex-end;margin-bottom:4px}\n#portfolio .pf-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px 10px}\n#portfolio .pf-stats b,#portfolio .pf-stats small{display:block;overflow-wrap:anywhere}\n#portfolio .pf-stats b{font-size:16px}\n#portfolio .pf-divider{height:1px;background:var(--line);margin:14px 0}\n#pf-budget{border-top:1px solid var(--line);font-variant-numeric:tabular-nums}\n#portfolio .pf-allocation{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.3fr);align-items:center}\n#portfolio .pf-allocation>div{padding:14px 20px 9px}\n#portfolio .pf-stack{display:flex;overflow:hidden;height:8px;margin:9px 0 7px;border-radius:4px;background:var(--line)}\n#portfolio .pf-keys{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:12px}\n#portfolio .pf-context{padding:0 20px 12px}\n#portfolio .pf-context b{color:var(--fg)}\n#portfolio .pf-skips{border-top:1px solid var(--line);margin-top:5px;padding-top:13px}\n#portfolio .pf-last-skip{padding:9px 12px;margin:10px 0;background:var(--soft);border-radius:8px}\n#portfolio .pf-skips .pf-info{padding:0}\n#portfolio .pf-skip{padding:7px 0;border-top:1px solid var(--line)}\n#portfolio .pf-rating{color:#bad6ff;background:#1a304a;border-radius:4px;padding:1px 5px;font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}\n#portfolio .pf-net{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:5px}\n#portfolio .pf-net+.pf-note{font-size:11px}\n#portfolio .pf-plot{border-left:1px solid var(--line);padding:15px 20px 10px}\n#portfolio .pf-equity{position:relative;touch-action:pan-y;height:137px;margin-top:3px;font-size:11px}\n#portfolio .pf-equity svg{overflow:visible}\n#portfolio .pf-tip{position:absolute;background:#21354e;color:#eef6ff;font-size:12px;top:2px;border:1px solid #395678;padding:4px 7px;border-radius:6px;pointer-events:none;white-space:nowrap}\n#portfolio .pf-warn{padding:10px 18px;font-size:12px;background:#382d1c;color:#ffd999;border-top:1px solid #52402c;overflow-wrap:anywhere}\n#portfolio details.pf-info{border-top:1px solid var(--line);font-size:12px;padding:0 20px}\n#portfolio .pf-info summary{font-weight:550;cursor:pointer;list-style:inside disclosure-closed;display:list-item;padding:10px 0;color:var(--acc)}\n#portfolio .pf-info[open] summary{list-style-type:disclosure-open}\n#portfolio .pf-info>div{padding-bottom:12px}\n#portfolio .pf-tick{padding:10px 18px;border-bottom:1px solid var(--line);overflow:auto;scrollbar-width:thin}\n#portfolio .pf-tick .pf-tabs{flex-wrap:nowrap}\n#portfolio .pf-tick .pf-btn{gap:8px;padding:8px 12px}\n#portfolio .pf-tick .pf-btn:not([aria-pressed=true]){background:var(--soft)}\n#portfolio .pf-name{font-weight:650;font-size:23px;letter-spacing:-.5px}\n#portfolio .pf-tag{font-size:11px;font-weight:650;letter-spacing:.04em;border-radius:4px;padding:3px 6px;background:#27384b}\n#portfolio .pf-short{color:#ffa3b2;background:#412434}\n#portfolio .pf-deal{display:grid;grid-template-columns:minmax(0,1fr) 292px}\n#portfolio .pf-deal>*{min-width:0}\n#portfolio .pf-room{padding:14px 18px 8px}\n#portfolio .pf-side{padding:18px;background:#142031;border-left:1px solid var(--line)}\n#portfolio .pf-row{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:4px 0}\n#portfolio .pf-row>span:first-child{color:var(--mut);font-size:12px}\n#portfolio .pf-row b{text-align:right;font-size:13px}\n#portfolio .pf-number{font-size:26px;font-weight:630;letter-spacing:-.55px;line-height:1.4}\n#portfolio .pf-progress{height:4px;border-radius:3px;background:#293b51;margin:8px 0}\n#portfolio .pf-progress>span{display:block;height:100%;border-radius:3px;background:var(--acc)}\n#portfolio .pf-span{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}\n#portfolio .pf-heading{padding:14px 0 7px;border-bottom:1px solid var(--line)}\n#portfolio .pf-item{padding:9px 0}\n#portfolio .pf-item+.pf-item{border-top:1px solid var(--line)}\n#portfolio .pf-item .pf-btn{color:var(--acc);padding:0;font-size:13px;font-weight:650}\n#portfolio .pf-item .pf-flex{gap:6px}\n#portfolio .pf-item .pf-progress>span{background:#31d6a4}\n#portfolio .pf-batch{margin:10px 0;padding:9px 11px 1px;border-radius:8px;background:var(--soft)}\n#portfolio .pf-batch>.pf-flex b{font-size:12px;color:var(--mut)}\n#pf-agenda details.pf-info{padding:0}\n#portfolio .pf-ledger{width:100%;border-collapse:collapse;line-height:1.4;margin-top:10px}\n#portfolio .pf-ledger :is(td,th){border:0;border-top:1px solid var(--line);padding:10px 5px;text-align:right;font-size:12px;color:inherit;white-space:nowrap}\n#portfolio .pf-ledger th{color:var(--mut);font-weight:500;background:none}\n#portfolio .pf-ledger tr>:first-child{text-align:left;padding-left:0}\n#portfolio .pf-ledger tr>:last-child{padding-right:0}\n#portfolio .pf-ledger .pf-btn{padding:0 0 2px;color:var(--acc);font-size:13px}\n#portfolio .pf-ledger tr:hover{background:#1b2b3f}\n#portfolio .pf-note{font-size:12px;line-height:1.5;color:var(--mut)}\n#portfolio .pf-empty{color:var(--mut);padding:32px 12px;text-align:center}\n#portfolio :is([id=pf-deal],[id=pf-journal],[id=pf-agenda]){scroll-margin-top:70px}\n@container portfolio (max-width:980px){\n  #portfolio .pf-span,#portfolio .pf-deal{grid-template-columns:100%}\n  #portfolio .pf-span{gap:0}\n  #portfolio .pf-side{border-top:1px solid var(--line);border-left:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}\n  #portfolio .pf-side>.pf-divider{display:none}\n}\n@container portfolio (max-width:800px){\n  #portfolio .pf-grid{grid-template-columns:100%}\n  #portfolio .pf-allocation{grid-template-columns:100%}\n  #portfolio .pf-allocation .pf-stats{padding-top:2px}\n  #portfolio .pf-plot{border-left:none;border-top:1px solid var(--line)}\n}\n@container portfolio (max-width:540px){\n  #portfolio .pf-allocation>div{padding:12px 13px 10px}\n  #portfolio .pf-allocation .pf-stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;align-items:end}\n  #portfolio .pf-allocation small{font-size:11px}\n  #portfolio .pf-context{padding:0 13px 10px}\n  #portfolio .pf-pad,#portfolio .pf-side,#portfolio .pf-plot{padding:13px}\n  #portfolio .pf-top{padding:8px 12px;gap:3px}\n  #portfolio .pf-top .pf-btn{padding:4px 6px}\n  #portfolio .pf-btn{padding:6px 8px}\n  #portfolio .pf-equity{height:125px}\n  #portfolio .pf-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}\n  #portfolio .pf-stats b{font-size:14px}\n  #portfolio .pf-stats.pf-net{grid-template-columns:repeat(3,minmax(0,1fr))}\n  #portfolio .pf-net small,#portfolio .pf-rating{font-size:11px}\n  #portfolio .pf-side{display:block}#portfolio .pf-side>.pf-divider{display:block}\n  #portfolio .pf-name{font-size:20px}\n  #portfolio .pf-tick{padding:8px}\n  #portfolio .pf-tick .pf-tabs{flex-wrap:wrap;gap:4px;max-height:116px;overflow:auto}\n  #portfolio .pf-tick .pf-btn{padding:8px 5px;flex:1 0 42%;gap:6px}\n  #portfolio .pf-top .pf-flex{justify-content:space-between;width:100%}\n  #portfolio .pf-room{padding:12px 9px 5px}\n  #portfolio details.pf-info{padding:0 13px}\n  #portfolio .pf-ledger th,#portfolio .pf-ledger td{padding:9px 2px;font-size:11px}\n  #portfolio .pf-ledger .pf-btn{font-size:12px}\n  #portfolio .pf-tag{font-size:10px}\n  #portfolio .pf-subhide{display:none}\n}\n@container portfolio (max-width:345px){\n  #portfolio .pf-batch .pf-flex{gap:4px}\n  #portfolio .pf-batch small{font-size:10px}\n  #portfolio .pf-btn{padding:6px}\n  #portfolio .pf-batch{padding-inline:7px}\n  #portfolio .pf-keys{gap:4px 10px}\n  #portfolio .pf-note,#portfolio small,#portfolio .pf-mut{font-size:11px}\n  #portfolio .pf-top .pf-btn{padding:4px}\n  #portfolio .pf-ledger .pf-extracol{display:none}\n}\n";document.head.appendChild(sheet)})();
 (()=>{
 // Binance futures candles. Timestamps are Unix seconds. Bucket boundaries are UTC like Binance.
 (() => {
@@ -380,8 +387,8 @@ nav button { flex:1; padding:11px 4px }
       rule(left,volEnd,right,volEnd,line);
       text(w-7,volTop+13,'Max vol',muted,10,'end');
       text(w-7,volTop+28,compactVolume.format(vol),fg,10,'end');
-      pin(entry,blue,'Entry',false);
-      pin(marker,eventColor,exit>0?'Exit':tiny?'Plan':'Exit plan',true);
+      pin(entry,blue,'Вход',false);
+      pin(marker,eventColor,exit>0?'Выход':tiny?'План':'План выхода',true);
       // Group bars by style rather than retaining three SVG nodes per candle.
       // Below one pixel per bucket a close line avoids painting unrelated red
       // and green bars on top of each other. Preserve raw extrema and gaps.
@@ -491,7 +498,7 @@ nav button { flex:1; padding:11px 4px }
             ${btn('fit','Fit','Show all candles',!zoomed)}
           </div>
         </div>
-        <div data-trace style="color:#9aafc6;min-height:${w<460?36:18}px;margin:4px 6px 0;font-size:11px;line-height:1.55"></div>
+        <div data-trace style="color:#9aafc6;min-height:18px;margin:0 6px;font-size:${tiny?10:11}px;line-height:1.55"></div>
         <div data-announce role="status" aria-atomic="true" style="position:absolute;overflow:hidden;width:1px;height:1px;clip-path:inset(50%);white-space:nowrap"></div>
         <svg data-plot style="width:100%;height:auto;display:block;touch-action:pan-y;cursor:crosshair;outline-offset:-2px;user-select:none" viewBox="0 0 ${w} ${h}" role="img" aria-label="${chartTitle}" tabindex="0">${a.join('')}</svg>
       </div>`;
@@ -499,7 +506,7 @@ nav button { flex:1; padding:11px 4px }
       const readout=el.querySelector('[data-readout]');
       const trace=el.querySelector('[data-trace]');
       const announce=el.querySelector('[data-announce]');
-      const idle=dense?'Close line · zoom for candles · tap for gross PnL':'Inspect a candle for PnL on your size · before costs';
+      const idle=dense?'Цены закрытия · увеличь масштаб для свечей':'';
       trace.textContent=idle;
       let displayed=null;
       function info([t,o,high,low,c,v]){
@@ -535,7 +542,7 @@ nav button { flex:1; padding:11px 4px }
           const size=+data.qty;
           const until=Math.min(row[0]+interval,observed);
           const before=until<=entry,after=exit>0&&until>exit;
-          const basis=until<row[0]+interval?'last price':'close';
+          const basis=until<row[0]+interval?'Цена сейчас':'Закрытие свечи';
           // Show gross movement at the *end* of a bucket, not the mouse price.
           // During the trade, apply known partial fills to their own quantities.
           let qty=size, gross=0;
@@ -547,9 +554,9 @@ nav button { flex:1; padding:11px 4px }
           }
           const pnl=gross+(+data.entryPrice-row[4])*qty;
           if(size>0&&Number.isFinite(pnl)){
-            const sample=before?'Before entry':after?'After exit':'Since entry';
-            const note=before||after?'hypothetical gross':qty<size?'gross incl. fills':'before costs';
-            trace.innerHTML=sample+' · '+basis+' <b style="color:'+(pnl>=0?up:down)+'">'+(pnl>0?'+':'')+pnl.toFixed(2)+' USDT</b> · '+note;
+            const sample=before?'До входа':after?'После выхода':basis;
+            const note=before||after?'модель до расходов':'до расходов';
+            trace.innerHTML=sample+' <b style="color:'+(pnl>=0?up:down)+'">'+(pnl>0?'+':'')+pnl.toFixed(2)+' USDT</b> · '+note;
           }
         }
         if(py==null)announce.textContent=timestamp(row[0])+' MSK. Open '+row[1]+'. High '+row[2]+'. Low '+row[3]+'. Close '+row[4]+'. Volume '+compactVolume.format(row[5])+'. '+trace.textContent;
@@ -628,6 +635,7 @@ nav button { flex:1; padding:11px 4px }
     }
   };
 })();
+
 ;
 (() => {
   'use strict';
@@ -650,8 +658,8 @@ nav button { flex:1; padding:11px 4px }
   function duration(seconds){
     if(!valid(seconds))return '—';
     let v=Math.floor(Math.abs(seconds));
-    if(v<60)return v+'s';
-    return (v>=86400?Math.floor(v/86400)+'d ':'')+(v>=3600?Math.floor(v/3600)%24+'h ':'')+Math.floor(v/60)%60+'m';
+    if(v<60)return v+' с';
+    return (v>=86400?Math.floor(v/86400)+' д ':'')+(v>=3600?Math.floor(v/3600)%24+' ч ':'')+Math.floor(v/60)%60+' мин';
   }
   const tag=(v,c='')=>`<span class="pf-tag ${c}">${esc(v)}</span>`;
   const stat=(l,v)=>`<div><small>${l}</small><b>${v}</b></div>`;
@@ -659,7 +667,9 @@ nav button { flex:1; padding:11px 4px }
   const btn=(act,arg,text,on)=>`<button type="button" class="pf-btn" data-pf="${act}" data-arg="${esc(arg)}" ${on==null?'':`aria-pressed="${on}"`}>${text}</button>`;
   const grid=(s,cl='')=>`<div class="pf-flex pf-between ${cl}">${s}</div>`;
   const divider='<div class="pf-divider"></div>';
-  const human=k=>({unlock:'Unlock',bithumb:'Bithumb',bithumb_retry:'Bithumb retry',upbit:'Upbit',delist:'Delisting',futures:'Futures delisting'})[k]||esc(k);
+  const human=k=>({unlock:'Анлок',bithumb:'Bithumb',bithumb_retry:'Повтор Bithumb',upbit:'Upbit',delist:'Делистинг',futures:'Делистинг фьючерса'})[k]||esc(k);
+  const rateText=t=>'×'+n(t.rating,3).replace('.',',');
+  const rating=t=>valid(t.rating)?`<span class="pf-rating" title="Рейтинг на дату сигнала">${rateText(t)}</span>`:'';
   const symbol=t=>esc(t.symbol?.replace(/USDT$/,''));
   let root,api,payload,mode='ledger',selected,interval=900,pending=false,updated=0,from=0,seriesObserver,err=false;
   const bars=new Map();
@@ -730,8 +740,8 @@ nav button { flex:1; padding:11px 4px }
     el.onpointerleave=()=>{cursor.setAttribute('visibility','hidden');tip.hidden=true;};
   }
   function balanceChart(w){
-    const labels={ledger:'Wallet',history:'Equity',realized:'Closed PnL'};
-    const hints={ledger:'USDⓈ-M wallet · includes transfers, fees and funding',history:'Spot + USDT futures equity · observed snapshots',realized:'Cumulative net · closed trades across all versions'};
+    const labels={ledger:'Кошелёк',history:'Баланс',realized:'Закрытые'};
+    const hints={ledger:'USDⓈ-M с переводами',history:'С учётом позиций и спота',realized:'Чистый итог всех версий'};
     const seq=curve(w);
     const change=seq.length>1?seq.at(-1)[1]-seq[0][1]:null;
     const last=seq.at(-1)?.[1];
@@ -758,8 +768,8 @@ nav button { flex:1; padding:11px 4px }
     const complete=payload.journal_at&&now()-payload.journal_at<180&&!payload.invalid&&!payload.omitted;
     const inherited=payload.trades.filter(t=>isLive(t)&&t.version!=='U');
     const net=closed.length&&closed.every(t=>valid(t.net))?gain(closed.reduce((v,t)=>v+t.net,0)):'';
-    const counts=complete?`Входов ■U <b>${own.length}</b> · закрыто <b>${closed.length}</b>${net?' · итог '+net+' USDT':''}
-      ${inherited.length?' · открыты по старым правилам '+inherited.map(symbol).join(', '):''}`:'Журнал сделок неполный';
+    const counts=complete?`${own.length?'Входов <b>'+own.length+'</b> · закрыто <b>'+closed.length+'</b>':'Новых входов пока нет'}${net?' · итог '+net+' USDT':''}
+      ${inherited.length?' · ранее открыты '+inherited.map(symbol).join(', '):''}`:'Журнал сделок неполный';
     return `<div id="pf-budget">
       <div class="pf-allocation">
         <div>
@@ -776,13 +786,10 @@ nav button { flex:1; padding:11px 4px }
       <div class="pf-context pf-note">С ${dt(s.square_u_since)} МСК · ${counts}</div>
       ${active?'':'<div class="pf-warn">Лимиты скрыты. Проверь свежесть данных и статус бота.</div>'}
       <details class="pf-info" data-persist="budget"><summary>Как ■U делит капитал</summary><div>
-        ${row('Свободно по стратегии',n(b.free)+' USDT')}
-        ${row('Доступно на USDⓈ-M',n(b.available)+' USDT')}
-        ${row('Меньшая из двух сумм',limit(b.usable)+' USDT')}
-        ${row('Потолок одного шорта по делистингу',limit(b.per_trade_limit)+' USDT')}
-        <p class="pf-note">Бюджет учитывает зафиксированный результат. Плавающий плюс не увеличивает ставку.
-        На полосе показаны суммы, занятые по правилам стратегии, включая брони и спот по себестоимости. Маржа на бирже может отличаться.</p>
-        <p class="pf-note">Число позиций не ограничено слотами. Лимиты группы и шорта выше относятся к анлокам и листингам. Бот оставляет до 6% капитала под делистинги и берёт до 95% остального. Этот буфер входит в свободный остаток. Одновременные сигналы одной группы делят доступную сумму. Лимиты в USDT учитывают запас и комиссию. Фактический вход зависит от рынка, стакана и проверок счёта.</p>
+        ${row('Доступно с учётом ограничений биржи',active&&valid(b.usable)?n(b.usable)+' USDT':'—')}
+        ${row('Предел на один делистинг',active?n(b.per_trade_limit)+' USDT':'—')}
+        <p class="pf-note">Бюджет учитывает зафиксированный результат. В занятые средства входят брони и спот по себестоимости. Под делистинги остаётся до 6% капитала внутри свободного остатка.</p>
+        <p class="pf-note">Для остальных входов доступно до 95% остатка сверх буфера. Одновременные сигналы делят эту сумму. Лимиты учитывают запас и комиссию.</p>
         <div class="pf-note">Спот до 38% · пересмотр в 04:00 МСК · последний день расчёта ${dt(s.spot_day,'date')}</div>
       </div></details>
     </div>`;
@@ -792,170 +799,195 @@ nav button { flex:1; padding:11px 4px }
     const stale=err||!w.updated||now()-w.updated>135||w.updated>now()+10;
     const closed=payload.trades.filter(x=>!isLive(x));
     const pnl=closed.every(x=>valid(x.net))&&payload.updated?closed.reduce((v,t)=>v+t.net,0):null;
+    const open=payload.trades.filter(isLive);
+    const matched=w.updated&&open.length===w.positions.length&&open.every(pos);
+    const nets=open.map(result);
+    const openNet=matched&&!stale&&nets.every(valid)&&!payload.invalid&&!payload.omitted&&now()-payload.journal_at<180
+      ?nets.reduce((sum,v)=>sum+v,0):null;
     const warnings=[
-      err?'Connection interrupted. Last snapshot shown.':stale?'Wallet update delayed. Values may be stale.':'',
-      !payload.journal_at||now()-payload.journal_at>180?'Trade journal delayed. Check the exchange before relying on position data.':'',
-      w.spot_status==='unavailable'?'Spot unavailable. Showing futures equity only.':w.spot_status==='partial'?'Some spot assets lack a USDT quote. They are excluded.':'',
-      w.warnings&&w.spot_status==='ok'?'Incomplete account data. Some costs or assets may be missing.':'',
-      w.updated&&payload.updated&&(payload.trades.some(x=>isLive(x)&&!pos(x))||w.positions.some(p=>!payload.trades.some(t=>pos(t)===p)))?'Exchange and bot position snapshots differ. Exchange positions are listed in the breakdown.':'',
-      payload.invalid||payload.omitted?'Trade journal has incomplete records. Totals cover displayed trades.':'',
-      w.ledger_checked===0?'Wallet history was not reconciled. The current balance is shown separately.':'',
-      payload.live?.status&&payload.live.status!=='Running'?('Bot · '+esc(payload.live.status)):'',
-      payload.trades.some(t=>isLive(t)&&!t.stop_verified)?'An open position has no confirmed stop in the last journal snapshot.':''
+      err?'Связь прервана. Показаны последние данные.':stale?'Данные кошелька устарели.':'',
+      !payload.journal_at||now()-payload.journal_at>180?'Журнал сделок запаздывает.':'',
+      w.spot_status==='unavailable'?'Показаны только фьючерсы.':w.spot_status==='partial'?'Часть спота без котировок и не включена в баланс.':'',
+      w.warnings&&w.spot_status==='ok'?'Данные счёта неполные.':'',
+      w.updated&&payload.updated&&!matched?'Позиции биржи и бота расходятся. Сверь детализацию кошелька.':'',
+      payload.invalid||payload.omitted?'В журнале пропуски. Итог по видимым сделкам.':'',
+      w.ledger_checked===0?'История кошелька не сверена.':'',
+      payload.live?.status&&payload.live.status!=='Running'?('Бот · '+esc(payload.live.status)):'',
+      open.some(t=>!t.stop_verified)?'По одному или нескольким шортам нет подтверждения стопа.':''
     ].filter(Boolean);
     return `<section class="pf-card">
-      ${grid(`<span class="pf-flex"><span class="${stale?'pf-gold':'pf-up'}"><i class="pf-pip"></i><b>${stale?'Delayed':'Live'}</b></span><b>Binance</b> <span class="pf-mut">· Spot &amp; USDⓈ-M</span>${payload.live?.name?tag(payload.live.name+" · "+payload.live.status,payload.live.status==="Running"?"pf-up":"pf-gold"):""}</span>
-       <span class="pf-flex"><small>${dt(w.updated,'full')} MSK</small>${btn('refresh','','↻ Refresh')}</span>`,'pf-top')}
+      ${grid(`<span class="pf-flex"><span class="${stale?'pf-gold':'pf-up'}"><i class="pf-pip"></i><b>${stale?'Задержка':'Live'}</b></span><b>Binance</b> <span class="pf-mut">· Spot &amp; USDⓈ-M</span>${payload.live?.name?tag(payload.live.name+" · "+payload.live.status,payload.live.status==="Running"?"pf-up":"pf-gold"):""}</span>
+       <span class="pf-flex"><small>${dt(w.updated,'full')} MSK</small>${btn('refresh','','↻ Обновить')}</span>`,'pf-top')}
       ${warnings.length?`<div class="pf-warn" role="status">${warnings.join(' ')}</div>`:''}
       <div class="pf-grid">
         <div class="pf-pad pf-summary">
-          ${grid(`<span class="pf-kicker">${w.equity==null?'USDT futures equity':w.spot_status==='partial'?'Priced equity':'Total equity'}</span><div class="pf-tabs">${btn('jump','pf-agenda','Schedule ↓')}${btn('jump','pf-journal','Log ↓')}${btn('jump','paper','Paper ↓')}</div>`)}
+          ${grid(`<span class="pf-kicker">${w.equity==null?'Фьючерсы':w.spot_status==='partial'?'С оценкой':'Баланс'}</span><div class="pf-tabs">${btn('jump','pf-agenda','Календарь ↓')}${btn('jump','pf-journal','Итоги ↓')}${btn('jump','paper','Paper ↓')}</div>`)}
           <div class="pf-flex"><span class="pf-big">${n(w.equity??w.futures_equity)}</span><span class="pf-unit">USDT</span></div>
-          <div class="pf-flex" style="margin-top:5px"><b>${gain(w.unrealized)}</b><small>Open PnL</small><span class="pf-mut">·</span><b>${gain(pnl)}</b><small>Closed net (${closed.length}) · all versions</small></div>
+          <div class="pf-flex" style="margin-top:5px"><small>Кошелёк</small><b>${n(w.wallet)}</b><small>На бирже свободно</small><b>${n(w.available)}</b></div>
           ${divider}
-          <div class="pf-stats">${stat('Futures wallet',n(w.wallet))}${stat('Available USDⓈ-M',n(w.available))}${stat('Initial margin',n(w.margin))}${stat('Spot value',n(w.spot_value))}${stat('Futures equity',n(w.futures_equity))}${stat('Open positions',w.updated?w.positions.length:'—')}</div>
+          <div class="pf-stats pf-net">
+            ${stat('Открыто · '+open.length,gain(openNet))}
+            ${stat('Закрыто · '+closed.length,gain(pnl))}
+            ${stat('Суммарно',gain(valid(pnl)&&valid(openNet)?pnl+openNet:null))}
+          </div>
+          <div class="pf-note">Шорты всех версий · с комиссиями и фандингом. Выход по текущей маркировке.</div>
         </div>
         <div class="pf-plot">${balanceChart(w)}</div>
       </div>
       ${budgetCard(stale)}
-      <details class="pf-info" data-persist="wallet"><summary>Balances &amp; calculation</summary>
+      <details class="pf-info" data-persist="wallet"><summary>Кошелёк и маржа</summary>
         <div>
-        ${row('USDⓈ-M wallet + open PnL',n(w.wallet,6)+' '+gain(w.unrealized,6))}
-        ${row('Spot · estimated at best bid',n(w.spot_value,6))}
-        ${w.spot.map(s=>row(`${esc(s.asset)} · ${price(s.free)} free / ${price(s.locked)} locked`,n(s.value,6))).join('')}
+        ${row('Фьючерсный кошелёк',n(w.wallet,6))}
+        ${row('Плавающий результат на Binance',gain(w.unrealized,6))}
+        ${row('Фьючерсы с позициями',n(w.futures_equity,6))}
+        ${row('Начальная маржа',n(w.margin,6))}
+        ${row('Спот по лучшей цене покупки',n(w.spot_value,6))}
+        ${w.spot.map(s=>row(`${esc(s.asset)} · свободно ${price(s.free)} / занято ${price(s.locked)}`,n(s.value,6))).join('')}
         ${w.positions.map(p=>row(`${esc(p.symbol)} · ${price(p.qty)} @ ${price(p.entry)}`,gain(p.unrealized,6))).join('')}
-        <div class="pf-note">USDT only on USDⓈ-M. Spot uses USDT quotes. Closed PnL includes fees and funding across bot versions. It is already in the wallet. Open PnL uses mark price before exit costs. Equity history begins with the first complete snapshot. Wallet history includes transfers.</div>
+        <div class="pf-note">Баланс включает открытые позиции и спот. В оценке шортов из результата уже вычтена расчётная комиссия закрытия. Фактическая цена выхода может отличаться.</div>
         </div></details>
     </section>`;
   }
   function estimates(t){
     const p=pos(t),open=isLive(t),net=result(t);
-    const paid=open?p?.commission??t.entry_fee:t.fees;
-    const est=p&&valid(p.taker)&&valid(p.notional)?p.taker*p.notional:null;
-    const carry=open?p?.funding:t.funding;
-    const mark=open?p?.mark:t.exit;
-    const liveStop=t.stop_verified&&now()-payload.journal_at<180&&!!p;
+    const fresh=now()-payload.journal_at<180&&now()-payload.account.updated<=135&&!err;
+    const liveStop=t.stop_verified&&fresh&&!!p;
     const ratio=valid(net)&&t.notional?net/t.notional*100:null;
-    const when=open?t.planned_exit:t.exit_ts,remain=when?when-now():null;
-    const width=t.planned_exit>t.entry_ts?Math.min(100,Math.max(0,100*((open?now():t.exit_ts)-t.entry_ts)/(t.planned_exit-t.entry_ts))):0;
-    const exitVal=open&&!liveStop?'Check stop':price(t.stop);
-    return `<div><div class="pf-kicker">${open?'Est. net at mark':'Realized net'} · USDT</div>
+    const remaining=t.planned_exit-now();
+    const exitVal=open&&!liveStop?'Проверить':price(t.stop);
+    return `<div><div class="pf-kicker">${open?'Оценка после расходов':'Чистый итог'} · USDT</div>
       <div class="pf-flex"><span class="pf-number">${gain(net)}</span><b>${valid(ratio)?gain(ratio)+'%':''}</b></div>
-      ${row('Entry notional',n(t.notional))}${row(open?'Open quantity':'Entry quantity',price(open?t.remaining:t.qty)+' '+symbol(t))}
-      ${row(open?'Unrealized PnL':'Gross PnL',gain(open?p?.unrealized:t.gross,4))}
-      ${open&&t.partials.length?row('Realized gross',gain(t.partials.reduce((v,a)=>v+(t.entry-a.price)*a.qty,0),4)):''}
-      ${row('Fees paid',valid(paid)?gain(-paid,4):'—')}
-      ${open?row('Est. taker fee to close',valid(est)?gain(-est,4):'—'):''}
-      ${row('Funding',gain(carry,4))}
-      <div class="pf-note" style="margin-top:6px">${open?'Based on mark price. Actual fills and slippage may differ.':'Net return on entry notional, after fees and funding.'}</div>
+      ${row('Сумма входа',n(t.notional))}
+      ${row('Цена входа',`<span class="pf-blue">${price(t.entry)}</span>`)}
+      ${row(open?'Маркировка':'Цена выхода',price(open?p?.mark:t.exit))}
+      ${row(open?'Защитный стоп':'Плановый стоп',`<span class="${open&&!liveStop?'pf-gold':'pf-down'}">${exitVal}</span>`)}
+      ${open?row('Ликвидация',price(p?.liquidation)):row('Причина',esc(t.reason||'—'))}
       </div>${divider}<div>
-      <div class="pf-kicker" style="margin-bottom:6px">${open?'Exit plan':'Execution'} · MSK</div>
-      ${row('Entry',`<span class="pf-blue">${price(t.entry)}</span>`)}
-      ${row(open?'Mark price':'Exit fill',price(mark))}
-      ${open?row('Exchange break-even',price(p?.break_even)):''}
-      ${row(open?'Protective stop':'Planned stop',`<span class="${open&&!liveStop?'pf-gold':'pf-down'}">${exitVal}</span>`)}
-      ${open?row('Liquidation price',price(p?.liquidation)):row('Reason',esc(t.reason||'—'))}
-      ${row('Planned exit',`<span class="pf-gold">${dt(t.planned_exit)}</span>`)}
-      <div class="pf-progress"><span style="width:${width}%"></span></div>
-      ${grid(`<small>${duration((open?now():t.exit_ts)-t.entry_ts)} held</small><small>${open?(remain>0?duration(remain)+' left':'Check timing'):'Closed '+dt(t.exit_ts)}</small>`)}
+      <div class="pf-kicker" style="margin-bottom:6px">Сделка · МСК</div>
+      ${row('Вход',dt(t.entry_ts))}
+      ${row(open?'Выход по плану':'Выход',`<span class="pf-gold">${dt(open?t.planned_exit:t.exit_ts)}</span>`)}
+      ${open?row('Осталось',remaining>0?duration(remaining):'Проверить срок'):''}
+      ${t.event?row(t.kind==='unlock'?'Анлок':'Событие',dt(t.event)):''}
+      ${valid(t.rating)?row('Рейтинг при входе',rating(t)):''}
       </div>`;
   }
-  function trail(t){
-    const p=pos(t), open=isLive(t);
-    const mark=open?p?.mark:t.exit;
-    const tag=(k,main,small,col)=>`<div style="border-color:${col}"><small>${k}</small><b>${main}</b><small>${small}</small></div>`;
-    const delay=t.entry_ts-t.due;
-    return `<div class="pf-trail">
-      ${tag(human(t.kind)+' · signal due',dt(t.due),t.event?(t.kind==='unlock'?'Unlock ':'Event ')+dt(t.event):esc(t.version),'#6284a8')}
-      ${tag('Sold short',price(t.entry),dt(t.entry_ts,'full')+(t.due&&delay>0?' · +'+duration(delay):''),'#74abff')}
-      ${tag(open?'Mark':'Bought back',price(mark),dt(open?payload.account.updated:t.exit_ts,'full'),'#31d6a4')}
-      ${tag(open?'Buy back · plan':'Original plan',dt(t.planned_exit),open?'Earlier if rules trigger':esc(t.reason||'Closed'),'#f7c973')}</div>`;
-  }
   function details(t){
-    const p=pos(t);
-    const fees=isLive(t)?p?.commission??t.entry_fee:t.entry_fee;
-    return `<details class="pf-info" data-persist="detail-${esc(t.id)}"><summary>Execution details · ${esc(t.version)}</summary><div>
-      ${row('Order due · MSK',dt(t.due,'full'))}${row('Entry fill · MSK',dt(t.entry_ts,'full'))}
-      ${row('Entry quantity × price',price(t.qty)+' × '+price(t.entry))}
-      ${row(t.partials.length&&isLive(t)?'Fees already paid':'Entry fee',n(fees,8))}
-      ${t.partials.map(v=>row('Partial · '+dt(v.ts,'full'),price(v.qty)+' × '+price(v.price))).join('')}
-      ${t.stops.map(v=>row('Stop observed · '+dt(v.ts,'full'),price(v.price))).join('')}
-      ${!isLive(t)?row('Exit fill · MSK',dt(t.exit_ts,'full'))+row('Exit fee',n(t.exit_fee,8)):row('Taker rate',valid(p?.taker)?n(p.taker*100,4)+'%':'—')+row('Position value',n(p?.notional,6))}
-      ${row('Funding',n(isLive(t)?p?.funding:t.funding,8))}
-      ${row(isLive(t)?'Estimated net at mark':'Net',gain(result(t),8))}
-      <div class="pf-note">MSK · Contract candles use traded prices. The newest bar may still change. Stop history begins when first observed. Plan times do not guarantee a fill.</div>
+    const p=pos(t),open=isLive(t);
+    const paid=open?p?.commission??t.entry_fee:t.fees;
+    const est=p&&valid(p.taker)&&valid(p.notional)?p.taker*p.notional:null;
+    const delay=t.entry_ts-t.due;
+    return `<details class="pf-info" data-persist="detail-${esc(t.id)}"><summary>Исполнение, комиссии и фандинг</summary><div>
+      ${row('Сигнал · МСК',dt(t.due,'full'))}
+      ${row('Вход · МСК',dt(t.entry_ts,'full')+(t.due&&delay>0?' · +'+duration(delay):''))}
+      ${row('Количество × цена',price(t.qty)+' × '+price(t.entry))}
+      ${open?row('Осталось в позиции',price(t.remaining)+' '+symbol(t)):row('Выход · МСК',dt(t.exit_ts,'full'))+row('Выход по плану',dt(t.planned_exit))}
+      ${open?row('Безубыток на бирже',price(p?.break_even))+row('Стоимость позиции',n(p?.notional,6)):''}
+      ${t.partials.map(v=>row('Частичный выход · '+dt(v.ts,'full'),price(v.qty)+' × '+price(v.price))).join('')}
+      ${t.stops.map(v=>row('Стоп · '+dt(v.ts,'full'),price(v.price))).join('')}
+      ${divider}
+      ${row(open?'Плавающий результат':'До расходов',gain(open?p?.unrealized:t.gross,4))}
+      ${open&&t.partials.length?row('Частично закрыто до расходов',gain(t.partials.reduce((v,a)=>v+(t.entry-a.price)*a.qty,0),4)):''}
+      ${row('Комиссии уплачены',valid(paid)?gain(-paid,6):'—')}
+      ${!open?row('Вход / выход',n(t.entry_fee,6)+' / '+n(t.exit_fee,6)):row('Комиссия выхода по маркировке',valid(est)?gain(-est,6):'—')+row('Ставка тейкера',valid(p?.taker)?n(p.taker*100,4)+'%':'—')}
+      ${row('Фандинг',gain(open?p?.funding:t.funding,6))}
+      ${row(open?'Оценка после расходов':'Чистый итог',gain(result(t),6))}
+      ${valid(t.rating)&&valid(t.token_count)?row('Примеров по токену в рейтинге',t.token_count):''}
+      ${valid(t.family_days)?row('Дней с сигналами этого типа',t.family_days):''}
       </div></details>`;
   }
   function dealCard(t){
-    if(!t)return '<section class="pf-card pf-empty">No recorded trades yet</section>';
-    const p=pos(t),mark=isLive(t)?p?.mark:t.exit;
-    const change=valid(mark)?100*(mark-t.entry)/t.entry:null;
+    if(!t)return '<section class="pf-card pf-empty">Сделок пока нет</section>';
+    const open=payload.trades.filter(isLive);
+    const choices=isLive(t)?open:[...open,t];
     return `<section class="pf-card" id="pf-deal">
-      <div class="pf-tick"><div class="pf-tabs">${payload.trades.filter((d,i)=>i<20||isLive(d)||d.id===t.id).map(d=>btn('select',d.id,`${isLive(d)?'<i class="pf-pip pf-up"></i>':''}${symbol(d)} ${gain(result(d))}`,d.id===t.id)).join('')}</div></div>
+      <div class="pf-tick"><div class="pf-tabs">${choices.map(d=>btn('select',d.id,`${isLive(d)?'<i class="pf-pip pf-up"></i>':''}${symbol(d)} ${gain(result(d))}`,d.id===t.id)).join('')}</div></div>
       <div class="pf-deal"><div class="pf-room">
         ${grid(`<div class="pf-flex"><span class="pf-name">${symbol(t)}<span class="pf-mut"> / USDT</span></span>${tag('SHORT','pf-short')}${tag(isLive(t)?'OPEN':'CLOSED',isLive(t)?'pf-up':'pf-mut')}<small>${human(t.kind)} · ${esc(t.version)}</small></div>
           <div class="pf-tabs">${[[900,'15m'],[3600,'1h'],[14400,'4h']].map(([v,k])=>btn('interval',v,k,interval===v)).join('')}</div>`)}
-        <div class="pf-note" style="margin:5px 0 8px">${isLive(t)?'Mark':'Exit'} <b style="color:#e8f0fb">${price(mark)}</b> ${valid(change)?gain(change)+'% since entry':''} · MSK</div>
-        <div class="pf-candles" data-id="${esc(t.id)}"><div class="pf-empty">Loading candles…</div></div>
-        <div class="pf-note" style="margin:6px 0">${t.bars_status==='partial'?'<b class="pf-gold">Incomplete price history · '+esc(t.missing_bars)+' candles missing</b><br>':''}Contract candles · ${dt(t.candles_at)} MSK${isLive(t)&&now()-t.candles_at>240?' · <span class="pf-gold">Delayed</span>':''} · ${isLive(t)?'Mark can differ from last trade.':'Actual fills shown.'}</div>
+        <div class="pf-candles" data-id="${esc(t.id)}"><div class="pf-empty">Загрузка свечей…</div></div>
+        ${t.bars_status==='partial'?`<small class="pf-gold">Пропущено свечей · ${esc(t.missing_bars)}</small>`:''}
+        ${isLive(t)&&(!t.candles_at||now()-t.candles_at>240)?`<small class="pf-gold">Свечи запаздывают · ${dt(t.candles_at)} МСК</small>`:''}
       </div><div class="pf-side">${estimates(t)}</div></div>
-      ${trail(t)}${details(t)}
+      ${details(t)}
     </section>`;
   }
   const skipLabels={
     legacy_slots:'Заняты слоты прежней версии',no_fill:'Нет полного исполнения по лучшей цене',
     budget:'Не прошёл лимит суммы',notice:'Не подтверждено объявление или его время',
     expired:'Сигнал утратил силу',contract:'Контракт не прошёл проверку',excluded:'Исключён правилом',
-    duplicate:'Пара уже занята',filtered:'Фильтр ■U или слишком малая заявка',other:'Причина не распознана',
+    duplicate:'Пара уже занята',filtered:'После фильтров и проверки бюджета сумма равна нулю',other:'Причина не распознана',
     disabled:'Входы отключены',exposure:'На бирже уже есть позиция или ордер',
     depth:'Недостаточная глубина стакана или размер лота',feed:'Данные о сигналах запаздывают',
     packet:'Нет расчёта группы ■U',reservation:'Нет брони под вход ■U'
   };
+  const underMinimum=t=>t.kind==='unlock'&&t.version==='U'&&valid(t.rating)&&t.rating+1e-10<.75;
   function skippedSignals(){
     const s=payload.strategy;
     if(!s?.skipped?.length)return '';
-    const line=t=>`<b>${symbol(t)}</b> · ${esc(t.version)} · ${dt(t.due)}<br><span class="pf-mut">${esc(skipLabels[t.code]||skipLabels.other)}</span>`;
+    const line=t=>{
+      const reason=t.code==='filtered'&&underMinimum(t)?'Рейтинг ниже 0,75':skipLabels[t.code]||skipLabels.other;
+      return `${grid(`<span class="pf-flex"><b>${symbol(t)}</b><small>${human(t.kind)} · ${esc(t.version)}</small>${rating(t)}</span><small>${dt(t.due)}</small>`)}
+        <span class="pf-note">${esc(reason)}</span>`;
+    };
     const [last,...rest]=s.skipped;
     return `<div class="pf-skips">
-      ${grid(`<b>Последний пропуск</b><small>${human(last.kind)} · МСК</small>`)}
+      <b>Последний пропуск</b>
       <div class="pf-last-skip">${line(last)}</div>
-      ${rest.length?`<details class="pf-info" data-persist="skips"><summary>Предыдущие пропуски (${rest.length} из ${s.skip_count-1})</summary>
-        <div>${rest.map(t=>`<div class="pf-skip">${line(t)}<small>${human(t.kind)}</small></div>`).join('')}</div>
+      ${rest.length?`<details class="pf-info" data-persist="skips"><summary>Предыдущие пропуски · ${rest.length}${s.skip_count>rest.length+1?' из '+(s.skip_count-1):''}</summary>
+        <div>${rest.map(t=>`<div class="pf-skip">${line(t)}</div>`).join('')}</div>
       </details>`:''}
     </div>`;
   }
+  function scheduledExit(t){
+    const held=now()-t.entry_ts,span=t.planned_exit-t.entry_ts;
+    const pct=span>0?Math.max(0,Math.min(100,100*held/span)):0;
+    const over=t.planned_exit&&now()>t.planned_exit;
+    return `<div class="pf-item">
+      ${grid(`<span class="pf-flex">${btn('select',t.id,symbol(t)+' ↗')}<small>${human(t.kind)} · ${esc(t.version)}</small>${rating(t)}</span>
+        <b>${gain(result(t))}</b>`)}
+      <div class="pf-progress" aria-hidden="true"><span style="width:${pct}%"></span></div>
+      ${grid(`<small>Вход ${dt(t.entry_ts)}</small><small class="${over?'pf-gold':''}">${over?'Срок прошёл':'Выход по плану'} ${dt(t.planned_exit)}</small>`)}
+    </div>`;
+  }
+  function candidate(t){
+    const below=t.status==='queued'&&underMinimum(t);
+    const fixed=valid(t.target)&&t.target>0;
+    const amount=fixed?(valid(t.target_low)&&t.target_low!==t.target?n(t.target_low)+'–':'')+n(t.target)+' USDT':'';
+    const waiting=t.status==='pending'&&valid(t.wait_until);
+    const state=below?'Ниже 0,75':t.status==='entering'?'Вход':waiting?'Ждёт цену':t.status==='pending'?'Проверка':'';
+    const timing=below?'':`<small>План выхода ${dt(t.planned_exit)}</small>`;
+    return `<div class="pf-item">
+      ${grid(`<span class="pf-flex"><b>${symbol(t)}</b><small>${human(t.kind)}</small>${rating(t)}</span>
+        ${state?tag(state,below?'pf-gold':'pf-blue'):timing}`)}
+      ${!below&&(amount||state)?grid(`<small>${amount}</small>${state?timing:''}`):''}
+      ${waiting?`<div class="pf-note">До ${dt(t.wait_until,'time')} · ${[valid(t.trigger)?'отскок до '+price(t.trigger):'',valid(t.continuation)?'закрытие 15м ≤ '+price(t.continuation):''].filter(Boolean).join(' или ')}</div>`:''}
+    </div>`;
+  }
   function schedule(){
-    const items=[...payload.trades.filter(isLive).sort((a,b)=>a.planned_exit-b.planned_exit),...payload.queue].filter(t=>t.due||t.entry_ts);
+    const open=payload.trades.filter(isLive).sort((a,b)=>a.planned_exit-b.planned_exit);
     const groups=new Map();
-    const group=x=>Math.trunc(x.due)+'-'+['delist','futures'].includes(x.kind);
-    for(const x of payload.queue)groups.set(group(x),1+(groups.get(group(x))||0));
-    const start=Math.min(payload.time,...items.map(x=>x.entry_ts||x.due));
-    const end=Math.max(start+3600,...items.map(x=>x.planned_exit||x.due||x.entry_ts));
-    const point=t=>Math.min(100,Math.max(0,100*(t-start)/(end-start)));
-    const tracks=items.map(x=>{
-      const a=x.entry_ts||x.due,b=x.planned_exit;
-      const live=isLive(x),amount=live?x.notional:x.target;
-      const low=!live&&valid(x.target_low)&&x.target_low!==amount?n(x.target_low)+'–':'';
-      const rating=!live&&x.version==='U'&&x.kind==='unlock'&&valid(x.rating);
-      const below=rating&&x.status==='queued'&&x.rating+1e-10<.75;
-      const label=live?'Open':below?'Ниже порога':x.status==='entering'?'Entering':x.status==='pending'?'Pending':'Кандидат';
-      const value=below?'<small>Рейтинг '+n(x.rating)+' &lt; 0.75</small>':valid(amount)?`<b>${low}${n(amount)} <small>USDT</small></b>`:'<small>Размер при сигнале</small>';
-      const count=groups.get(group(x));
-      const note=!live&&!below&&x.version==='U'?[rating?'Рейтинг '+n(x.rating,3):'',count>1?'Сигналов в группе '+count:''].filter(Boolean).join(' · '):'';
-      return `<div style="padding:10px 0;border-top:1px solid var(--p-line)">
-        ${grid(`<span class="pf-flex"><b>${symbol(x)}</b><small>${human(x.kind)} · ${esc(x.version)}</small>${tag(label,live?'pf-up':below?'pf-gold':'pf-blue')}</span>${value}`)}
-        ${below?`<div class="pf-note">Проверка ${dt(a)} · при таком рейтинге входа не будет</div>`:`
-        <div style="position:relative;background:#233348;height:7px;border-radius:4px;margin:10px 0">
-          <div style="position:absolute;height:7px;top:0;left:${point(a)}%;width:${b?Math.max(.4,point(b)-point(a)):.4}%;background:${live?'#31d6a4':'#659ae2'};border-radius:3px"></div>
-          <div style="position:absolute;left:${point(payload.time)}%;height:15px;top:-4px;border-left:1px dashed white"></div>
-        </div>${grid(`<small>${live?'Вход':'Сигнал'} ${dt(a)}</small><small>Выход по плану ${dt(b)}</small>`)}
-        ${note?`<div class="pf-note">${note}</div>`:''}`}
+    for(const t of payload.queue){
+      if(!t.due)continue;
+      const key=Math.trunc(t.due)+'-'+['delist','futures'].includes(t.kind);
+      if(!groups.has(key))groups.set(key,[]);
+      groups.get(key).push(t);
+    }
+    const upcoming=Array.from(groups.values()).sort((a,b)=>a[0].due-b[0].due).map(rows=>{
+      const grouping=rows.length>1&&rows[0].version==='U'?'Общий бюджет':'';
+      return `<div class="pf-batch">
+        ${grid(`<b>${dt(rows[0].due)}</b><small>${grouping}</small>`)}
+        ${rows.map(candidate).join('')}
       </div>`;
     }).join('');
     return `<section id="pf-agenda" class="pf-card pf-pad">
-      ${grid(`<b class="pf-title">Trade calendar</b><small>MSK · ${dt(start,'date')} – ${dt(end,'date')}</small>`)}
-      <div class="pf-note" style="margin-top:5px">Пунктир — сейчас. Кандидат проходит проверку рынка, бюджета и стакана в момент сигнала.</div>
-      <div class="pf-calendar">${tracks||'<div class="pf-empty">No scheduled trades</div>'}</div>
+      ${grid('<b class="pf-title">Календарь</b><small><span class="pf-rating">× Рейтинг</span> · МСК · USDT</small>')}
+      ${open.length?`<div class="pf-heading">${grid('<b>Открытые шорты</b><small>Оценка после расходов</small>')}</div>
+        ${open.map(scheduledExit).join('')}`:''}
+      <div class="pf-heading">${grid(`<b>Кандидаты</b><small>${upcoming?'Размер при сигнале':'Нет запланированных'}</small>`)}</div>
+      ${upcoming}
+      <details class="pf-info" data-persist="rating"><summary>Как читать рейтинг</summary>
+        <div class="pf-note">Рейтинг влияет на размер ставки. ×1,000 — базовый уровень. Бот учитывает прошлые результаты этого типа сигнала и токена. Для анлока ■U минимум ×0,750. Вход также зависит от цены, бюджета и стакана.</div>
+      </details>
       ${skippedSignals()}
     </section>`;
   }
@@ -964,16 +996,14 @@ nav button { flex:1; padding:11px 4px }
     const total=k=>list.every(t=>valid(t[k]))?list.reduce((v,t)=>v+t[k],0):null;
     const wins=list.filter(t=>t.net>0).length;
     return `<section id="pf-journal" class="pf-card pf-pad">
-      ${grid(`<b class="pf-title">Closed trades</b><small>All versions · ${list.length} closed</small>`)}
-      <div class="pf-note" style="margin:5px 0 14px">Select a symbol to inspect its chart. Times in MSK.</div>
-      <div class="pf-stats">${stat('Net · USDT',gain(total('net')))}${stat('Gross PnL',gain(total('gross')))}${stat('Win rate',list.length?n(100*wins/list.length,1)+'%':'—')}${stat('Fees paid',n(total('fees'),4))}${stat('Funding',gain(total('funding'),4))}${stat('Wins / losses',`${wins} / ${list.filter(t=>t.net<0).length}`)}</div>
+      ${grid(`<b class="pf-title">Закрытые сделки · ${list.length}</b><small>Все версии · МСК</small>`)}
+      <div class="pf-stats" style="margin-top:14px">${stat('Итог · USDT',gain(total('net')))}${stat('До расходов',gain(total('gross')))}${stat('В плюсе',list.length?wins+' из '+list.length:'—')}${stat('Комиссии',n(total('fees'),4))}${stat('Фандинг',gain(total('funding'),4))}${stat('В минусе',list.filter(t=>t.net<0).length)}</div>
       <div style="overflow:auto;margin-top:8px"><table class="pf-ledger">
-      <thead><tr><th>Market</th><th>Entry</th><th>Exit</th><th class="pf-extracol">Held</th><th>Net</th></tr></thead>
-      <tbody>${list.map(t=>`<tr><td>${btn('select',t.id,symbol(t)+' ↗')}<br><small>${esc(t.version)}</small></td>
+      <thead><tr><th>Токен</th><th>Вход</th><th>Выход</th><th class="pf-extracol">Срок</th><th>Итог</th></tr></thead>
+      <tbody>${list.map(t=>`<tr><td>${btn('select',t.id,symbol(t)+' ↗')}<br><small>${esc(t.version)}</small>${valid(t.rating)?'<br>'+rating(t):''}</td>
         <td>${price(t.entry)}<br><small>${dt(t.entry_ts)}</small></td><td>${price(t.exit)}<br><small>${dt(t.exit_ts)}</small></td>
         <td class="pf-extracol">${duration(t.exit_ts-t.entry_ts)}</td><td><b>${gain(t.net)}</b><br><small>${t.notional&&valid(t.net)?sign(t.net/t.notional*100,1)+'%':'—'}</small></td></tr>`).join('')}</tbody></table>
       </div>
-      ${list.length?'<p class="pf-note">Returns use original position size. Realized net includes trading fees and funding.</p>':''}
     </section>`;
   }
   async function paint(t){
@@ -1072,7 +1102,7 @@ nav button { flex:1; padding:11px 4px }
     }
     if(act.pf==='select'){
       if(selected!==v)interval=900;
-      selected=v;render(!!e.target.closest('#pf-journal'));
+      selected=v;render(!!e.target.closest('#pf-journal,#pf-agenda'));
     }
     if(act.pf==='interval'){
       interval=Number(v);
@@ -1308,6 +1338,12 @@ async function api(path, body, retried) {
 function showErr(e) { const b = document.getElementById("err"); b.style.display = e ? "block" : "none"; b.textContent = e || ""; }
 
 const controls = entrySwitch(api, on => api("/api/action", {action: "kill_set", on}));
+const updatePanel = document.getElementById("panel-update");
+updatePanel.addEventListener("click", () => {
+  const url = new URL(location.href);
+  url.searchParams.set("v", updatePanel.dataset.build);
+  location.replace(url.href);
+});
 
 function status() {
   const warn=document.getElementById('mini-warn');
@@ -1321,6 +1357,9 @@ async function refresh(force) {
   try {
     const seen = !force && S?.built ? "?seen=" + S.built : "";
     const data = await api("/api/state" + seen);
+    const newer = /^[a-f0-9]{16}$/.test(data.app_build) && data.app_build !== document.documentElement.dataset.build;
+    updatePanel.hidden = !newer;
+    if (newer) updatePanel.dataset.build = data.app_build;
     controls.observe(data.kill, revision);
     S = data.unchanged ? {...S, ...data} : data;
     showErr("");
