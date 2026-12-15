@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-build="251a06798959398a">
+<html lang="en" data-build="af2736f8e42bf4d5">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -670,7 +670,8 @@ nav button { flex:1; padding:11px 4px }
   const human=k=>({unlock:'Unlock',bithumb:'Bithumb',bithumb_retry:'Bithumb retry',upbit:'Upbit',delist:'Delisting',futures:'Futures delisting'})[k]||esc(k);
   const rateText=t=>'×'+n(t.rating,3);
   const rating=t=>valid(t.rating)?`<span class="pf-rating" title="Rating at signal time">${rateText(t)}</span>`:'';
-  const symbol=t=>esc(t.symbol?.replace(/USDT$/,''));
+  const asset=t=>esc(t.symbol?.replace(/USDT$/,''));
+  const symbol=t=>(t.flash===true?'<span class="pf-gold" role="img" aria-label="Flash signal" title="Flash signal">⚡</span>':'')+asset(t);
   let root,api,payload,mode='ledger',selected,interval=900,pending=false,updated=0,from=0,seriesObserver,err=false;
   const bars=new Map();
   const now=()=>payload.time+(Date.now()-from)/1000;
@@ -770,7 +771,7 @@ nav button { flex:1; padding:11px 4px }
       'Entries <b>'+own.length+'</b>',
       own.length?'Closed <b>'+closed.length+'</b>':'',
       net?'Net '+net+' USDT':'',
-      inherited.length?'Carried over · '+inherited.map(symbol).join(', '):''
+      inherited.length?'Carried over · '+inherited.map(asset).join(', '):''
     ].filter(Boolean).join(' · '):'Incomplete trade journal';
     return `<div id="pf-budget">
       <div class="pf-allocation">
@@ -881,7 +882,7 @@ nav button { flex:1; padding:11px 4px }
       ${row('Signal · MSK',dt(t.due,'full'))}
       ${row('Entry · MSK',dt(t.entry_ts,'full')+(t.due&&delay>0?' · +'+duration(delay):''))}
       ${row('Quantity × price',price(t.qty)+' × '+price(t.entry))}
-      ${open?row('Open quantity',price(t.remaining)+' '+symbol(t)):row('Exit · MSK',dt(t.exit_ts,'full'))+row('Planned exit',dt(t.planned_exit))}
+      ${open?row('Open quantity',price(t.remaining)+' '+asset(t)):row('Exit · MSK',dt(t.exit_ts,'full'))+row('Planned exit',dt(t.planned_exit))}
       ${open?row('Exchange break-even',price(p?.break_even))+row('Position value',n(p?.notional,6)):''}
       ${t.partials.map(v=>row('Partial exit · '+dt(v.ts,'full'),price(v.qty)+' × '+price(v.price))).join('')}
       ${t.stops.map(v=>row('Stop · '+dt(v.ts,'full'),price(v.price))).join('')}
@@ -915,7 +916,7 @@ nav button { flex:1; padding:11px 4px }
   const skipLabels={
     legacy_slots:'No free slots under prior rules',no_fill:'No full fill at the best bid',
     reduce_only:'Binance blocked new positions (-4105)',short_restricted:'Binance blocked new shorts (-4107)',
-    unfilled:'No fill found on Binance',
+    unfilled:'No fill found on Binance',timestamp:'Binance rejected the order timestamp (-1021)',
     budget:'Order exceeded the budget limit',notice:'Unconfirmed notice or publication time',
     expired:'Signal expired',contract:'Contract check failed',excluded:'Excluded by rule',
     duplicate:'Already short this pair',filtered:'No allocation after filters and budget checks',other:'Unknown reason',
