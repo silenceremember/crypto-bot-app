@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-build="af2736f8e42bf4d5">
+<html lang="en" data-build="f835adebd5e418a8">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -667,7 +667,7 @@ nav button { flex:1; padding:11px 4px }
   const btn=(act,arg,text,on)=>`<button type="button" class="pf-btn" data-pf="${act}" data-arg="${esc(arg)}" ${on==null?'':`aria-pressed="${on}"`}>${text}</button>`;
   const grid=(s,cl='')=>`<div class="pf-flex pf-between ${cl}">${s}</div>`;
   const divider='<div class="pf-divider"></div>';
-  const human=k=>({unlock:'Unlock',bithumb:'Bithumb',bithumb_retry:'Bithumb retry',upbit:'Upbit',delist:'Delisting',futures:'Futures delisting'})[k]||esc(k);
+  const human=k=>({unlock:'Unlock',bithumb:'Bithumb',bithumb_retry:'Bithumb retry',upbit:'Upbit',delist:'Delisting',futures:'Futures delisting',monitor:'Monitoring Tag'})[k]||esc(k);
   const rateText=t=>'×'+n(t.rating,3);
   const rating=t=>valid(t.rating)?`<span class="pf-rating" title="Rating at signal time">${rateText(t)}</span>`:'';
   const asset=t=>esc(t.symbol?.replace(/USDT$/,''));
@@ -752,8 +752,8 @@ nav button { flex:1; padding:11px 4px }
   function budgetCard(stale){
     const s=payload.strategy;
     if(!s)return '';
-    const b=s.budget;
-    if(!valid(b?.capital)||b.capital<=0)return '<div class="pf-warn">■U · Budget unavailable. Check the bot journal.</div>';
+    const b=s.budget,version=s.uplus_since?'U+':'U';
+    if(!valid(b?.capital)||b.capital<=0)return '<div class="pf-warn">■'+version+' · Budget unavailable. Check the bot journal.</div>';
     const active=b.status==='ok'&&!stale&&payload.live?.status==='Running';
     const parts=[
       ['Shorts',b.shorts,'#6da9fd'],['Pending',b.pending,'#a494fd'],
@@ -763,9 +763,9 @@ nav button { flex:1; padding:11px 4px }
     const bar=parts.map(([,v,c])=>`<i style="flex:${v};background:${c}"></i>`).join('');
     const keys=parts.map(([k,v,c])=>`<span><i class="pf-pip" style="color:${c}"></i><small>${k}</small> <b>${n(v)}</b></span>`).join('');
     const limit=v=>active?n(v):'—';
-    const own=payload.trades.filter(x=>x.version==='U'),closed=own.filter(x=>!isLive(x));
+    const own=payload.trades.filter(x=>x.version===version),closed=own.filter(x=>!isLive(x));
     const complete=payload.journal_at&&now()-payload.journal_at<180&&!payload.invalid&&!payload.omitted;
-    const inherited=payload.trades.filter(t=>isLive(t)&&t.version!=='U');
+    const inherited=payload.trades.filter(t=>isLive(t)&&t.version!==version);
     const net=closed.length&&closed.every(t=>valid(t.net))?gain(closed.reduce((v,t)=>v+t.net,0)):'';
     const counts=complete?[
       'Entries <b>'+own.length+'</b>',
@@ -776,7 +776,7 @@ nav button { flex:1; padding:11px 4px }
     return `<div id="pf-budget">
       <div class="pf-allocation">
         <div>
-          ${grid(`<b>■U · Budget ${n(b.capital)} USDT</b><small>In use ${n(used,1)}%</small>`)}
+          ${grid(`<b>■${version} · Budget ${n(b.capital)} USDT</b><small>In use ${n(used,1)}%</small>`)}
           <div class="pf-stack" aria-hidden="true">${bar}</div>
           <div class="pf-keys">${keys}</div>
         </div>
@@ -786,9 +786,9 @@ nav button { flex:1; padding:11px 4px }
           ${stat('Delist buffer',limit(b.delist_buffer))}
         </div>
       </div>
-      <div class="pf-context pf-note">Since ${dt(s.square_u_since)} MSK · ${counts}</div>
+      <div class="pf-context pf-note">Since ${dt(s.uplus_since||s.square_u_since)} MSK · ${counts}</div>
       ${active?'':'<div class="pf-warn">Limits unavailable. Check the last update and bot status.</div>'}
-      <details class="pf-info" data-persist="budget"><summary>How ■U allocates capital</summary><div>
+      <details class="pf-info" data-persist="budget"><summary>How ■${version} allocates capital</summary><div>
         ${row('Available after exchange limits',active&&valid(b.usable)?n(b.usable)+' USDT':'—')}
         ${row('Cap per delisting',active?n(b.per_trade_limit)+' USDT':'—')}
         <p class="pf-note">The budget includes realized PnL. Capital in use includes holds and spot at cost. Free capital includes a buffer of up to 6% of the budget for delistings.</p>
@@ -924,7 +924,7 @@ nav button { flex:1; padding:11px 4px }
     depth:'Insufficient depth or invalid lot size',feed:'Signal feed delayed',
     packet:'Missing ■U group allocation',reservation:'No funds reserved for this ■U entry'
   };
-  const underMinimum=t=>t.kind==='unlock'&&t.version==='U'&&valid(t.rating)&&t.rating+1e-10<.75;
+  const underMinimum=t=>t.kind==='unlock'&&['U','U+'].includes(t.version)&&valid(t.rating)&&t.rating+1e-10<.75;
   function sizeLabel(label,amount,low){
     if(!valid(amount)||amount<=0)return '';
     const range=valid(low)&&low>0&&low<amount?n(low)+'–':'';
@@ -980,7 +980,7 @@ nav button { flex:1; padding:11px 4px }
     const label=t.status==='entering'?'Entering':waiting?'Waiting':t.status==='pending'?'Checking':'Queued';
     const preview=!err&&payload.live?.status==='Running'&&now()-payload.account.updated<=135&&
       now()-payload.journal_at<180&&now()<t.due&&payload.strategy?.budget?.status==='ok';
-    const target=sizeLabel(t.version==='U'?'Target':'Est.',t.target,t.target_low);
+    const target=sizeLabel(['U','U+'].includes(t.version)?'Target':'Est.',t.target,t.target_low);
     const base=preview?sizeLabel('Base ≈',t.base_size):'';
     const value=target||base||(shared?'<small>Shared budget</small>':'');
     const triggers=[valid(t.trigger)?'Rebound to '+price(t.trigger):'',valid(t.continuation)?'15m close ≤ '+price(t.continuation):''].filter(Boolean);
@@ -997,7 +997,7 @@ nav button { flex:1; padding:11px 4px }
       groups.get(key).push(t);
     }
     const upcoming=Array.from(groups.values()).sort((a,b)=>a[0].due-b[0].due).map(rows=>{
-      const shared=rows.filter(t=>t.version==='U'&&!underMinimum(t)).length>1;
+      const shared=rows.filter(t=>['U','U+'].includes(t.version)&&!underMinimum(t)).length>1;
       return rows.map(t=>candidate(t,shared)).join('');
     }).join('');
     return `<section id="pf-agenda" class="pf-card pf-pad">
