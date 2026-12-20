@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-build="7637f2c298d8ebac">
+<html lang="en" data-build="462a0396b4b3aacb">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -247,7 +247,7 @@ nav button { flex:1; padding:11px 4px }
 <button id="panel-update" hidden type="button">Update dashboard ↻</button>
 <nav><div id="tabs"></div><span id="entry-state" role="status"></span></nav>
 <main id="view"><p class="mut">Loading…</p></main>
-<script>(()=>{const sheet=document.createElement('style');sheet.textContent="/* One live portfolio for the desktop and Telegram overview. */\n#portfolio{--p-line:var(--line);color:var(--fg);font-size:13px;line-height:1.45;\n  container:portfolio / inline-size;min-width:0;isolation:isolate}\n#portfolio[data-built]+.live,#portfolio[data-built]+.main-card{display:none}\n#portfolio .pf-card{overflow:hidden}\n#portfolio .pf-pad{padding:18px 20px}\n#portfolio [hidden]{display:none!important}\n#portfolio :is(.pf-up,.pf-down,.pf-neutral){font-style:normal}\n#portfolio .pf-up{color:var(--ok)}#portfolio .pf-down{color:var(--bad)}\n#portfolio .pf-blue{color:var(--acc)}#portfolio .pf-gold{color:var(--warn)}\n#portfolio .pf-mut,#portfolio small{color:var(--mut);font-size:12px}\n#portfolio strong{font-weight:650}#portfolio b{font-weight:620}\n#portfolio .pf-flex{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}\n#portfolio .pf-between{justify-content:space-between}\n#portfolio .pf-title{font-size:16px;font-weight:650;letter-spacing:-.25px}\n#portfolio .pf-kicker{font-size:11px;font-weight:650;letter-spacing:.085em;text-transform:uppercase;color:var(--mut)}\n#portfolio .pf-pip{background:currentColor;border-radius:50%;height:7px;width:7px;display:inline-block;margin-right:6px;vertical-align:1px}\n#portfolio button:focus-visible,#portfolio summary:focus-visible{outline-offset:-2px}\n#portfolio .pf-btn{color:var(--mut);background:none;padding:6px 10px;font-weight:550;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:6px}\n#portfolio .pf-btn:where(:hover){color:var(--fg);background:var(--soft)}\n#portfolio .pf-btn:disabled{opacity:.55}\n#portfolio .pf-tabs{display:flex;align-items:center;gap:3px;flex-wrap:wrap}\n#portfolio .pf-top{border-bottom:1px solid var(--line);min-height:44px;padding:8px 20px;background:#142032}\n#portfolio .pf-top .pf-btn{padding:4px 8px}\n#portfolio .pf-grid{display:grid;grid-template-columns: minmax(0, .92fr) minmax(0,1.3fr)}\n#portfolio .pf-grid>div{min-width:0}\n#portfolio .pf-summary{background:linear-gradient(115deg,#16263b 0%,var(--card) 85%)}\n#portfolio .pf-big{font-size:clamp(31px,4cqw,43px);line-height:1.12;font-weight:650;letter-spacing:-1.6px}\n#portfolio .pf-unit{font-size:15px;letter-spacing:.02em;color:var(--mut);font-weight:500;align-self:flex-end;margin-bottom:4px}\n#portfolio .pf-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px 10px}\n#portfolio .pf-stats b,#portfolio .pf-stats small{display:block;overflow-wrap:anywhere}\n#portfolio .pf-stats b{font-size:16px}\n#portfolio .pf-divider{height:1px;background:var(--line);margin:14px 0}\n#pf-budget{border-top:1px solid var(--line);font-variant-numeric:tabular-nums}\n#portfolio .pf-allocation{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.3fr);align-items:center}\n#portfolio .pf-allocation>div{padding:14px 20px 9px}\n#portfolio .pf-stack{display:flex;overflow:hidden;height:8px;margin:9px 0 7px;border-radius:4px;background:var(--line)}\n#portfolio .pf-keys{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:12px}\n#portfolio .pf-context{padding:0 20px 12px}\n#portfolio .pf-context b{color:var(--fg)}\n#portfolio .pf-rating{color:#bad6ff;background:#1a304a;border-radius:4px;padding:1px 5px;font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}\n#portfolio .pf-plot{border-left:1px solid var(--line);padding:15px 20px 10px}\n#portfolio .pf-equity{position:relative;touch-action:pan-y;height:137px;margin-top:3px;font-size:11px}\n#portfolio .pf-equity svg{overflow:visible}\n#portfolio .pf-tip{position:absolute;background:#21354e;color:#eef6ff;font-size:12px;top:2px;border:1px solid #395678;padding:4px 7px;border-radius:6px;pointer-events:none;white-space:nowrap}\n#portfolio .pf-warn{padding:10px 18px;font-size:12px;background:#382d1c;color:#ffd999;border-top:1px solid #52402c;overflow-wrap:anywhere}\n#portfolio details.pf-info{border-top:1px solid var(--line);font-size:12px;padding:0 20px}\n#portfolio .pf-info summary{font-weight:550;cursor:pointer;list-style:inside disclosure-closed;display:list-item;padding:10px 0;color:var(--acc)}\n#portfolio .pf-info[open] summary{list-style-type:disclosure-open}\n#portfolio .pf-info>div{padding-bottom:12px}\n#portfolio .pf-tick{padding:10px 18px;border-bottom:1px solid var(--line);overflow:auto;scrollbar-width:thin}\n#portfolio .pf-tick .pf-tabs{flex-wrap:nowrap}\n#portfolio .pf-tick .pf-btn{gap:8px;padding:8px 12px}\n#portfolio .pf-tick .pf-btn:not([aria-pressed=true]){background:var(--soft)}\n#portfolio .pf-name{font-weight:650;font-size:23px;letter-spacing:-.5px}\n#portfolio .pf-tag{font-size:11px;font-weight:650;letter-spacing:.04em;border-radius:4px;padding:3px 6px;background:#27384b}\n#portfolio .pf-short{color:#ffa3b2;background:#412434}\n#portfolio .pf-deal{display:grid;grid-template-columns:minmax(0,1fr) 292px}\n#portfolio .pf-deal>*{min-width:0}\n#portfolio .pf-room{padding:14px 18px 8px}\n#portfolio .pf-side{padding:18px;background:#142031;border-left:1px solid var(--line)}\n#portfolio .pf-row{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:4px 0}\n#portfolio .pf-row>span:first-child{color:var(--mut);font-size:12px}\n#portfolio .pf-row b{text-align:right;font-size:13px}\n#portfolio .pf-number{font-size:26px;font-weight:630;letter-spacing:-.55px;line-height:1.4}\n#portfolio .pf-span{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}\n#portfolio .pf-item{padding:9px 0;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}\n#portfolio #pf-agenda>.pf-flex{margin-bottom:8px}\n#portfolio .pf-item .pf-btn{color:var(--acc);padding:0;font-size:13px;font-weight:650}\n#portfolio .pf-item .pf-flex{gap:6px}\n#portfolio .pf-item .pf-note{margin-top:3px}\n#portfolio .pf-size{white-space:nowrap}\n#portfolio .pf-size-compact{display:none}\n#portfolio .pf-open{--bar:#30d3a4;--label:#56e6bf}\n#portfolio .pf-queued{--bar:#639ce4;--label:#9bc6ff}\n#portfolio .pf-pending{--bar:#a685ee;--label:#cbbaff}\n#portfolio .pf-below{--bar:#deaa50;--label:#ffd37b}\n#portfolio .pf-skipped{--bar:#c98599;--label:#ffb1c2}\n#portfolio .pf-item .pf-tag{color:var(--label);background:color-mix(in srgb,var(--bar) 15%,var(--card))}\n#portfolio .pf-track{position:relative;height:7px;border-radius:5px;background:#23354a;margin:9px 0}\n#portfolio .pf-track i{position:absolute;inset-block:0;min-width:3px;left:0;right:100%;border-radius:inherit;background:var(--bar)}\n#portfolio .pf-track::after{content:\"\";position:absolute;inset-block:-4px;left:var(--now);border-left:1px dashed #fff}\n#portfolio #pf-agenda details.pf-info{padding:0}\n#portfolio .pf-ledger{width:100%;border-collapse:collapse;line-height:1.4;margin-top:10px}\n#portfolio .pf-ledger :is(td,th){border:0;border-top:1px solid var(--line);padding:10px 5px;text-align:right;font-size:12px;color:inherit;white-space:nowrap}\n#portfolio .pf-ledger th{color:var(--mut);font-weight:500;background:none}\n#portfolio .pf-ledger tr>:first-child{text-align:left;padding-left:0}\n#portfolio .pf-ledger tr>:last-child{padding-right:0}\n#portfolio .pf-ledger .pf-btn{padding:0 0 2px;color:var(--acc);font-size:13px}\n#portfolio .pf-ledger tr:hover{background:#1b2b3f}\n#portfolio .pf-note{font-size:12px;line-height:1.5;color:var(--mut)}\n#portfolio .pf-empty{color:var(--mut);padding:32px 12px;text-align:center}\n#portfolio :is([id=pf-deal],[id=pf-journal],[id=pf-agenda]){scroll-margin-top:70px}\n@container portfolio (max-width:980px){\n  #portfolio .pf-span,#portfolio .pf-deal{grid-template-columns:100%}\n  #portfolio .pf-span{gap:0}\n  #portfolio .pf-side{border-top:1px solid var(--line);border-left:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}\n  #portfolio .pf-side>.pf-divider{display:none}\n}\n@container portfolio (max-width:800px){\n  #portfolio .pf-grid{grid-template-columns:100%}\n  #portfolio .pf-allocation{grid-template-columns:100%}\n  #portfolio .pf-allocation .pf-stats{padding-top:2px}\n  #portfolio .pf-plot{border-left:none;border-top:1px solid var(--line)}\n}\n@container portfolio (max-width:540px){\n  #portfolio .pf-entry-size{display:none}\n  #portfolio .pf-size-compact{display:block;white-space:nowrap}\n  #portfolio .pf-size-unit{font-size:10px}\n  #portfolio .pf-allocation>div{padding:12px 13px 10px}\n  #portfolio .pf-allocation .pf-stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;align-items:end}\n  #portfolio .pf-allocation small{font-size:11px}\n  #portfolio .pf-context{padding:0 13px 10px}\n  #portfolio .pf-pad,#portfolio .pf-side,#portfolio .pf-plot{padding:13px}\n  #portfolio .pf-top{padding:8px 12px;gap:3px}\n  #portfolio .pf-top .pf-btn{padding:4px 6px}\n  #portfolio .pf-btn{padding:6px 8px}\n  #portfolio .pf-equity{height:125px}\n  #portfolio .pf-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}\n  #portfolio .pf-stats b{font-size:14px}\n  #portfolio .pf-stats.pf-net{grid-template-columns:repeat(3,minmax(0,1fr))}\n  #portfolio .pf-net small,#portfolio .pf-rating{font-size:11px}\n  #portfolio .pf-side{display:block}#portfolio .pf-side>.pf-divider{display:block}\n  #portfolio .pf-name{font-size:20px}\n  #portfolio .pf-tick{padding:8px}\n  #portfolio .pf-tick .pf-tabs{flex-wrap:wrap;gap:4px;max-height:116px;overflow:auto}\n  #portfolio .pf-tick .pf-btn{padding:8px 5px;flex:1 0 42%;gap:6px}\n  #portfolio .pf-top .pf-flex{justify-content:space-between;width:100%}\n  #portfolio .pf-room{padding:12px 9px 5px}\n  #portfolio details.pf-info{padding:0 13px}\n  #portfolio .pf-ledger th,#portfolio .pf-ledger td{padding:9px 2px;font-size:11px}\n  #portfolio .pf-ledger .pf-btn{font-size:12px}\n  #portfolio .pf-tag{font-size:10px}\n  #portfolio .pf-subhide{display:none}\n}\n@container portfolio (max-width:400px){\n  #portfolio .pf-size-unit{display:none}\n  #portfolio .pf-ledger .pf-extracol{display:none}\n}\n@container portfolio (max-width:365px){\n  #portfolio .pf-open .pf-version{display:none}\n  #portfolio .pf-item .pf-flex{gap:4px}\n  #portfolio .pf-item .pf-tag{padding:2px 4px;letter-spacing:0}\n  #portfolio .pf-btn{padding:6px}\n  #portfolio .pf-keys{gap:4px 10px}\n  #portfolio .pf-note,#portfolio small,#portfolio .pf-mut{font-size:11px}\n  #portfolio .pf-top .pf-btn{padding:4px}\n}\n";document.head.appendChild(sheet)})();
+<script>(()=>{const sheet=document.createElement('style');sheet.textContent="/* One live portfolio for the desktop and Telegram overview. */\n#portfolio{--p-line:var(--line);color:var(--fg);font-size:13px;line-height:1.45;\n  container:portfolio / inline-size;min-width:0;isolation:isolate}\n#portfolio[data-built]+.live,#portfolio[data-built]+.main-card{display:none}\n#portfolio .pf-card{overflow:hidden}\n#portfolio .pf-pad{padding:18px 20px}\n#portfolio [hidden]{display:none!important}\n#portfolio :is(.pf-up,.pf-down,.pf-neutral){font-style:normal}\n#portfolio .pf-up{color:var(--ok)}#portfolio .pf-down{color:var(--bad)}\n#portfolio .pf-blue{color:var(--acc)}#portfolio .pf-gold{color:var(--warn)}\n#portfolio .pf-mut,#portfolio small{color:var(--mut);font-size:12px}\n#portfolio strong{font-weight:650}#portfolio b{font-weight:620}\n#portfolio .pf-flex{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}\n#portfolio .pf-between{justify-content:space-between}\n#portfolio .pf-title{font-size:16px;font-weight:650;letter-spacing:-.25px}\n#portfolio .pf-kicker{font-size:11px;font-weight:650;letter-spacing:.085em;text-transform:uppercase;color:var(--mut)}\n#portfolio .pf-pip{background:currentColor;border-radius:50%;height:7px;width:7px;display:inline-block;margin-right:6px;vertical-align:1px}\n#portfolio button:focus-visible,#portfolio summary:focus-visible{outline-offset:-2px}\n#portfolio .pf-btn{color:var(--mut);background:none;padding:6px 10px;font-weight:550;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:6px}\n#portfolio .pf-btn:where(:hover){color:var(--fg);background:var(--soft)}\n#portfolio .pf-btn:disabled{opacity:.55}\n#portfolio .pf-tabs{display:flex;align-items:center;gap:3px;flex-wrap:wrap}\n#portfolio .pf-top{border-bottom:1px solid var(--line);min-height:44px;padding:8px 20px;background:#142032}\n#portfolio .pf-top .pf-btn{padding:4px 8px}\n#portfolio .pf-grid{display:grid;grid-template-columns: minmax(0, .92fr) minmax(0,1.3fr)}\n#portfolio .pf-grid>div{min-width:0}\n#portfolio .pf-summary{background:linear-gradient(115deg,#16263b 0%,var(--card) 85%)}\n#portfolio .pf-big{font-size:clamp(31px,4cqw,43px);line-height:1.12;font-weight:650;letter-spacing:-1.6px}\n#portfolio .pf-unit{font-size:15px;letter-spacing:.02em;color:var(--mut);font-weight:500;align-self:flex-end;margin-bottom:4px}\n#portfolio .pf-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px 10px}\n#portfolio .pf-stats b,#portfolio .pf-stats small{display:block;overflow-wrap:anywhere}\n#portfolio .pf-stats b{font-size:16px}\n#portfolio .pf-divider{height:1px;background:var(--line);margin:14px 0}\n#pf-budget{border-top:1px solid var(--line);font-variant-numeric:tabular-nums}\n#portfolio .pf-allocation{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.3fr);align-items:center}\n#portfolio .pf-allocation>div{padding:14px 20px 9px}\n#portfolio .pf-stack{display:flex;overflow:hidden;height:8px;margin:9px 0 7px;border-radius:4px;background:var(--line)}\n#portfolio .pf-keys{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:12px}\n#portfolio .pf-context{padding:0 20px 12px}\n#portfolio .pf-context b{color:var(--fg)}\n#portfolio .pf-rating{color:#bad6ff;background:#1a304a;border-radius:4px;padding:1px 5px;font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}\n#portfolio .pf-watch-rule{color:#c6b5ff}\n#portfolio .pf-side .pf-watch-rule{padding:5px 0;font-weight:600;font-size:13px}\n#portfolio .pf-plot{border-left:1px solid var(--line);padding:15px 20px 10px}\n#portfolio .pf-equity{position:relative;touch-action:pan-y;height:137px;margin-top:3px;font-size:11px}\n#portfolio .pf-equity svg{overflow:visible}\n#portfolio .pf-tip{position:absolute;background:#21354e;color:#eef6ff;font-size:12px;top:2px;border:1px solid #395678;padding:4px 7px;border-radius:6px;pointer-events:none;white-space:nowrap}\n#portfolio .pf-warn{padding:10px 18px;font-size:12px;background:#382d1c;color:#ffd999;border-top:1px solid #52402c;overflow-wrap:anywhere}\n#portfolio details.pf-info{border-top:1px solid var(--line);font-size:12px;padding:0 20px}\n#portfolio .pf-info summary{font-weight:550;cursor:pointer;list-style:inside disclosure-closed;display:list-item;padding:10px 0;color:var(--acc)}\n#portfolio .pf-info[open] summary{list-style-type:disclosure-open}\n#portfolio .pf-info>div{padding-bottom:12px}\n#portfolio .pf-tick{padding:10px 18px;border-bottom:1px solid var(--line);overflow:auto;scrollbar-width:thin}\n#portfolio .pf-tick .pf-tabs{flex-wrap:nowrap}\n#portfolio .pf-tick .pf-btn{gap:8px;padding:8px 12px}\n#portfolio .pf-tick .pf-btn:not([aria-pressed=true]){background:var(--soft)}\n#portfolio .pf-name{font-weight:650;font-size:23px;letter-spacing:-.5px}\n#portfolio .pf-tag{font-size:11px;font-weight:650;letter-spacing:.04em;border-radius:4px;padding:3px 6px;background:#27384b}\n#portfolio .pf-short{color:#ffa3b2;background:#412434}\n#portfolio .pf-deal{display:grid;grid-template-columns:minmax(0,1fr) 292px}\n#portfolio .pf-deal>*{min-width:0}\n#portfolio .pf-room{padding:14px 18px 8px}\n#portfolio .pf-side{padding:18px;background:#142031;border-left:1px solid var(--line)}\n#portfolio .pf-row{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:4px 0}\n#portfolio .pf-row>span:first-child{color:var(--mut);font-size:12px}\n#portfolio .pf-row b{text-align:right;font-size:13px}\n#portfolio .pf-number{font-size:26px;font-weight:630;letter-spacing:-.55px;line-height:1.4}\n#portfolio .pf-span{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}\n#portfolio .pf-item{padding:9px 0;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}\n#portfolio #pf-agenda>.pf-flex{margin-bottom:8px}\n#portfolio .pf-item .pf-btn{color:var(--acc);padding:0;font-size:13px;font-weight:650}\n#portfolio .pf-item .pf-flex{gap:6px}\n#portfolio .pf-item .pf-note{margin-top:3px}\n#portfolio .pf-size{white-space:nowrap}\n#portfolio .pf-size-compact{display:none}\n#portfolio .pf-open{--bar:#30d3a4;--label:#56e6bf}\n#portfolio .pf-queued{--bar:#639ce4;--label:#9bc6ff}\n#portfolio .pf-pending{--bar:#a685ee;--label:#cbbaff}\n#portfolio .pf-below{--bar:#deaa50;--label:#ffd37b}\n#portfolio .pf-skipped{--bar:#c98599;--label:#ffb1c2}\n#portfolio .pf-item .pf-tag{color:var(--label);background:color-mix(in srgb,var(--bar) 15%,var(--card))}\n#portfolio .pf-track{position:relative;height:7px;border-radius:5px;background:#23354a;margin:9px 0}\n#portfolio .pf-track i{position:absolute;inset-block:0;min-width:3px;left:0;right:100%;border-radius:inherit;background:var(--bar)}\n#portfolio .pf-track::after{content:\"\";position:absolute;inset-block:-4px;left:var(--now);border-left:1px dashed #fff}\n#portfolio #pf-agenda details.pf-info{padding:0}\n#portfolio .pf-ledger{width:100%;border-collapse:collapse;line-height:1.4;margin-top:10px}\n#portfolio .pf-ledger :is(td,th){border:0;border-top:1px solid var(--line);padding:10px 5px;text-align:right;font-size:12px;color:inherit;white-space:nowrap}\n#portfolio .pf-ledger th{color:var(--mut);font-weight:500;background:none}\n#portfolio .pf-ledger tr>:first-child{text-align:left;padding-left:0}\n#portfolio .pf-ledger tr>:last-child{padding-right:0}\n#portfolio .pf-ledger .pf-btn{padding:0 0 2px;color:var(--acc);font-size:13px}\n#portfolio .pf-ledger tr:hover{background:#1b2b3f}\n#portfolio .pf-note{font-size:12px;line-height:1.5;color:var(--mut)}\n#portfolio .pf-empty{color:var(--mut);padding:32px 12px;text-align:center}\n#portfolio :is([id=pf-deal],[id=pf-journal],[id=pf-agenda]){scroll-margin-top:70px}\n@container portfolio (max-width:980px){\n  #portfolio .pf-span,#portfolio .pf-deal{grid-template-columns:100%}\n  #portfolio .pf-span{gap:0}\n  #portfolio .pf-side{border-top:1px solid var(--line);border-left:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}\n  #portfolio .pf-side>.pf-divider{display:none}\n}\n@container portfolio (max-width:800px){\n  #portfolio .pf-grid{grid-template-columns:100%}\n  #portfolio .pf-allocation{grid-template-columns:100%}\n  #portfolio .pf-allocation .pf-stats{padding-top:2px}\n  #portfolio .pf-plot{border-left:none;border-top:1px solid var(--line)}\n}\n@container portfolio (max-width:540px){\n  #portfolio .pf-entry-size{display:none}\n  #portfolio .pf-size-compact{display:block;white-space:nowrap}\n  #portfolio .pf-size-unit{font-size:10px}\n  #portfolio .pf-allocation>div{padding:12px 13px 10px}\n  #portfolio .pf-allocation .pf-stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;align-items:end}\n  #portfolio .pf-allocation small{font-size:11px}\n  #portfolio .pf-context{padding:0 13px 10px}\n  #portfolio .pf-pad,#portfolio .pf-side,#portfolio .pf-plot{padding:13px}\n  #portfolio .pf-top{padding:8px 12px;gap:3px}\n  #portfolio .pf-top .pf-btn{padding:4px 6px}\n  #portfolio .pf-btn{padding:6px 8px}\n  #portfolio .pf-equity{height:125px}\n  #portfolio .pf-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}\n  #portfolio .pf-stats b{font-size:14px}\n  #portfolio .pf-stats.pf-net{grid-template-columns:repeat(3,minmax(0,1fr))}\n  #portfolio .pf-net small,#portfolio .pf-rating{font-size:11px}\n  #portfolio .pf-side{display:block}#portfolio .pf-side>.pf-divider{display:block}\n  #portfolio .pf-name{font-size:20px}\n  #portfolio .pf-tick{padding:8px}\n  #portfolio .pf-tick .pf-tabs{flex-wrap:wrap;gap:4px;max-height:116px;overflow:auto}\n  #portfolio .pf-tick .pf-btn{padding:8px 5px;flex:1 0 42%;gap:6px}\n  #portfolio .pf-top .pf-flex{justify-content:space-between;width:100%}\n  #portfolio .pf-room{padding:12px 9px 5px}\n  #portfolio details.pf-info{padding:0 13px}\n  #portfolio .pf-ledger th,#portfolio .pf-ledger td{padding:9px 2px;font-size:11px}\n  #portfolio .pf-ledger .pf-btn{font-size:12px}\n  #portfolio .pf-tag{font-size:10px}\n  #portfolio .pf-subhide{display:none}\n}\n@container portfolio (max-width:400px){\n  #portfolio .pf-size-unit{display:none}\n  #portfolio .pf-ledger .pf-extracol{display:none}\n}\n@container portfolio (max-width:365px){\n  #portfolio .pf-open .pf-version{display:none}\n  #portfolio .pf-item .pf-flex{gap:4px}\n  #portfolio .pf-item .pf-tag{padding:2px 4px;letter-spacing:0}\n  #portfolio .pf-btn{padding:6px}\n  #portfolio .pf-keys{gap:4px 10px}\n  #portfolio .pf-note,#portfolio small,#portfolio .pf-mut{font-size:11px}\n  #portfolio .pf-top .pf-btn{padding:4px}\n}\n";document.head.appendChild(sheet)})();
 (()=>{
 // Binance futures candles. Timestamps are Unix seconds. Bucket boundaries are UTC like Binance.
 (() => {
@@ -284,20 +284,27 @@ nav button { flex:1; padding:11px 4px }
   window.drawDealChart=(el,data)=>{
     el._dealResize?.disconnect();
     el._dealResize=null;
-    const interval=[900,3600,14400,86400].includes(+data.interval)?+data.interval:900;
+    const waiting=data.waiting===true;
+    const intervals=waiting?[60,300,900]:[900,3600,14400,86400];
+    const interval=intervals.includes(+data.interval)?+data.interval:intervals[0];
     const all=candles(Array.isArray(data.candles)?data.candles:[],interval);
     if(!all.length){
       el.innerHTML='<div style="font:13px system-ui;color:#91a6be;padding:26px 12px;text-align:center;background:#101925">No candle data available</div>';
       return;
     }
-    const key=[data.entryTime,data.entryPrice,interval].join('/');
+    const entry=+(waiting?data.signalTime:data.entryTime);
+    const reference=+(waiting?data.signalPrice:data.entryPrice);
+    const startLabel=waiting?'Signal':'Entry';
+    const key=waiting?['watch',data.watchId,entry,interval].join('/'):[entry,reference,interval].join('/');
     if(views.size>50)views.clear();
-    const view=views.get(key)||{limit:Infinity,offset:0};
+    const view=views.get(key)||{limit:waiting?null:Infinity,offset:0};
     views.set(key,view);
     let lastWidth=0;
-    const entry=+data.entryTime, exit=+data.exitTime, plan=+data.planTime;
-    const marker=exit>0?exit:plan, eventColor=exit>0?'#b8a1ff':gold;
-    const validEvents=arr=>(Array.isArray(arr)?arr:[])
+    const exit=waiting?0:+data.exitTime;
+    const marker=waiting?+data.waitUntil:exit>0?exit:+data.planTime;
+    const endLabel=waiting?'Timer':exit>0?'Exit':'Exit plan';
+    const purple='#b8a1ff', eventColor=exit>0?purple:gold;
+    const validEvents=arr=>(!waiting&&Array.isArray(arr)?arr:[])
       .filter(e=>e&&Number.isFinite(+e.ts)&&+e.ts>=entry&&(!(exit>0)||+e.ts<=exit)
         &&Number.isFinite(+e.price)&&+e.price>0).slice().sort((a,b)=>a.ts-b.ts);
     const stops=validEvents(data.stops),partials=validEvents(data.partials);
@@ -310,7 +317,8 @@ nav button { flex:1; padding:11px 4px }
       if(w<1)return;
       lastWidth=w;
       const sm=w<560, tiny=w<355;
-      const n=Math.min(all.length,view.limit);
+      // Start dense minute histories at a readable scale. Fit still includes the entire signal.
+      const n=Math.min(all.length,view.limit??Math.max(6,Math.floor((w-140)/2)));
       view.offset=clamp(view.offset,0,all.length-n);
       const rows=all.slice(all.length-view.offset-n,all.length-view.offset);
       const first=rows[0][0], end=rows[n-1][0]+interval;
@@ -321,19 +329,28 @@ nav button { flex:1; padding:11px 4px }
       function level(title,price,color){
         const p=+price;
         if(!Number.isFinite(p)||p<=0)return;
-        if(p<max+span*.35&&p>min-span*.35){
+        const margin=waiting&&n===all.length?span:span*.35;
+        if(p<max+margin&&p>min-margin){
           hi=Math.max(hi,p+span*.08);lo=Math.min(lo,p-span*.08);
         }
         levels.push({title,p,color});
       }
-      level('Entry',data.entryPrice,blue);
-      level(plannedStop?'Stop plan':'Stop',data.stop,down);
-      if(exit>0)level('Exit',data.exitPrice,eventColor);
-      else if(+data.mark>0)level('Mark',data.mark,+data.mark>+data.entryPrice?down:up);
+      level(startLabel,reference,blue);
+      if(waiting){
+        level('Trigger',data.trigger,purple);
+        level('Guard',data.guard,gold);
+        level('Last',data.last,fg);
+      }else{
+        level(plannedStop?'Stop plan':'Stop',data.stop,down);
+        if(exit>0)level('Exit',data.exitPrice,eventColor);
+        else if(+data.mark>0)level('Mark',data.mark,+data.mark>reference?down:up);
+      }
       lo=Math.max(0,lo);
       const digits=clamp(Math.max(4-Math.floor(Math.log10(max)),2-Math.floor(Math.log10(span))),0,9);
       const fmt=p=>p.toFixed(digits);
-      const left=8,right=w-Math.max(sm?65:86,fmt(hi).length*6.6+10);
+      const badge=waiting?p=>String(Number(p.toPrecision(9))):fmt;
+      const width=waiting?Math.max(fmt(hi).length,...levels.map(l=>badge(l.p).length)):fmt(hi).length;
+      const left=8,right=w-Math.max(sm?65:86,width*6.6+10);
       const top=39, bottom=sm?231:302, volTop=bottom+10,volEnd=volTop+(sm?43:53),h=volEnd+27;
       // Preserve horizontal detail for positions with days to go. The future is never filled with synthetic bars.
       const future=!exit&&marker>=end&&view.offset===0;
@@ -387,8 +404,8 @@ nav button { flex:1; padding:11px 4px }
       rule(left,volEnd,right,volEnd,line);
       text(w-7,volTop+13,'Max vol',muted,10,'end');
       text(w-7,volTop+28,compactVolume.format(vol),fg,10,'end');
-      pin(entry,blue,'Entry',false);
-      pin(marker,eventColor,exit>0?'Exit':tiny?'Plan':'Exit plan',true);
+      pin(entry,blue,startLabel,false);
+      pin(marker,eventColor,tiny&&endLabel==='Exit plan'?'Plan':endLabel,true);
       // Group bars by style rather than retaining three SVG nodes per candle.
       // Below one pixel per bucket a close line avoids painting unrelated red
       // and green bars on top of each other. Preserve raw extrema and gaps.
@@ -449,12 +466,12 @@ nav button { flex:1; padding:11px 4px }
         rule(right,at,right+6,cy,color);
         rect(right+5,cy-15,w-right-6,30,color,'opacity=".15" rx="4"');
         text(w-7,cy-3,dir+title,color,10,'end',600);
-        text(w-7,cy+10,fmt(p),color,sm?10:11,'end',700);
+        text(w-7,cy+10,badge(p),color,sm?10:11,'end',700);
       }
       // Some exchange stops close in seconds. Use a ring around the exit
       // instead of moving a fill off its actual timestamp or hiding the entry.
-      const near=exit>0&&Math.hypot(x(entry)-x(exit),y(+data.entryPrice)-y(+data.exitPrice))<10;
-      for(const [t,p,c,title] of [[entry,+data.entryPrice,blue,'Entry'],[exit,+data.exitPrice,eventColor,'Exit']]){
+      const near=exit>0&&Math.hypot(x(entry)-x(exit),y(reference)-y(+data.exitPrice))<10;
+      for(const [t,p,c,title] of [[entry,reference,blue,startLabel],[exit,+data.exitPrice,eventColor,'Exit']]){
         if(t>=first&&t<end&&p>=lo&&p<=hi){
           const radius=near?(title==='Entry'?8:4):5;
           a.push(`<circle cx="${x(t)}" cy="${y(p)}" r="${radius}" fill="${c}" stroke="${bg}" stroke-width="2"><title>${title} · ${timestamp(t,true)} MSK · ${p}</title></circle>`);
@@ -481,7 +498,7 @@ nav button { flex:1; padding:11px 4px }
         style="background:#1b2b40;color:${disabled?'#61738a':fg};font:600 ${act==='fit'?12:17}px/1 system-ui;border:0;border-radius:5px;height:29px;min-width:${tiny?25:32}px;padding:0 ${tiny?5:9}px;cursor:${disabled?'default':'pointer'};touch-action:manipulation">${icon}</button>`;
       const zoomed=n<all.length;
       const labelSummary=levels.map(l=>l.title+' '+l.p).join('. ');
-      const times='Entry '+timestamp(entry,true)+' MSK. '+(marker>0?(exit>0?'Exit ':'Exit plan ')+timestamp(marker,true)+' MSK. ':'');
+      const times=(entry>0?startLabel+' '+timestamp(entry,true)+' MSK. ':'')+(marker>0?endLabel+' '+timestamp(marker,true)+' MSK. ':'');
       const mode=dense?'Close line with high–low range':'Candles';
       const chartTitle=mode+'. '+times+labelSummary+'. Arrow keys select candles. Home and End go to the ends. Escape clears.';
       const compact=w<710;
@@ -537,8 +554,12 @@ nav button { flex:1; padding:11px 4px }
         const row=rows[selected];
         const cx=x(row[0])+step/2;
         const cy=py==null?y(row[4]):py;
-        if(changed){
-          info(row);
+        if(changed)info(row);
+        if(changed&&waiting){
+          const change=(row[4]/reference-1)*100;
+          const basis=row[0]+interval>observed?'Last price':'Candle close';
+          trace.textContent=reference>0&&Number.isFinite(change)?basis+' · '+(change>0?'+':'')+change.toFixed(2)+'% vs signal':'';
+        }else if(changed){
           const size=+data.qty;
           const until=Math.min(row[0]+interval,observed);
           const before=until<=entry,after=exit>0&&until>exit;
@@ -549,10 +570,10 @@ nav button { flex:1; padding:11px 4px }
           if(!before&&!after)for(const f of partials){
             if(f.ts>=until||!(f.qty>0))continue;
             const sold=Math.min(qty,+f.qty);
-            gross+=(+data.entryPrice-f.price)*sold;
+            gross+=(reference-f.price)*sold;
             qty-=sold;
           }
-          const pnl=gross+(+data.entryPrice-row[4])*qty;
+          const pnl=gross+(reference-row[4])*qty;
           if(size>0&&Number.isFinite(pnl)){
             const sample=before?'Before entry':after?'After exit':basis;
             const note=before||after?'hypothetical gross':'before costs';
@@ -681,6 +702,12 @@ nav button { flex:1; padding:11px 4px }
   const pos=t=>t.phase==='open'?payload.account.positions.find(p=>p.symbol===t.symbol&&p.qty<0&&
       Math.abs(p.qty+t.remaining)<1e-7&&valid(p.entry_ms)&&Math.abs(p.entry_ms-t.entry_ts*1000)<1):null;
   const isLive=t=>t.phase==='open';
+  const watches=()=>payload.queue.filter(t=>t.watch_id&&['pending','entering'].includes(t.status));
+  const chartId=t=>t.watch_id||t.id;
+  const sameSignal=(a,b)=>a.symbol===b.symbol&&a.kind===b.kind&&a.due===b.due;
+  const watchLabel=t=>t.status==='entering'?'Entering':t.wait_stage==='review'?'Review':t.wait_stage==='pause'?'Confirming':valid(t.wait_until)?'Waiting':'Checking';
+  const quoteTime=t=>valid(t.candles_at)&&valid(t.last_bar)?Math.min(t.candles_at,t.last_bar+60):null;
+  const delayed=t=>err||!quoteTime(t)||now()-quoteTime(t)>105||now()-payload.journal_at>180;
   function result(t){
     if(!isLive(t))return t.net;
     const p=pos(t);
@@ -900,23 +927,55 @@ nav button { flex:1; padding:11px 4px }
       ${valid(t.family_days)?row('Days with this signal type',t.family_days):''}
       </div></details>`;
   }
+  function watchConditions(t){
+    if(t.wait_stage==='review')return 'Momentum check · '+dt(t.wait_next,'time');
+    if(t.wait_stage==='pause')return 'Next check · '+dt(t.wait_until,'time');
+    return [valid(t.trigger)?(t.wait_stage==='minute'?'1m close ≥ ':'Bid ≥ ')+price(t.trigger):'',
+      valid(t.guard)?'1m close ≤ '+price(t.guard):'',
+      valid(t.continuation)?'15m close ≤ '+price(t.continuation):''].filter(Boolean).join(' or ');
+  }
+  function watchDetails(t){
+    const move=t.last>0&&t.reference>0?100*(t.last/t.reference-1):null;
+    const gap=t.last>0&&t.trigger>0?100*(t.trigger/t.last-1):null;
+    const timer=t.wait_until-now();
+    const at=quoteTime(t);
+    const conditions=watchConditions(t);
+    return `<div><div class="pf-kicker">Last price · USDT</div>
+      <div class="pf-flex"><span class="pf-number">${price(t.last)}</span>${valid(move)?'<b>'+gain(move)+'%</b>':''}</div>
+      ${row('Signal price','<span class="pf-blue">'+price(t.reference)+'</span>')}
+      ${valid(gap)?row('To trigger',gap>0?sign(gap)+'%':'At or above'):''}
+      ${valid(t.target)?row('Planned size',n(t.target)+' USDT'):''}
+      ${valid(t.rating)?row('Rating',rating(t)):''}
+      </div>${divider}<div><div class="pf-kicker">Entry watch · MSK</div>
+      ${row('Signal',dt(t.wait_start||t.due))}
+      ${conditions?`<div class="pf-flex pf-watch-rule">${conditions}</div>`:''}
+      ${valid(t.wait_until)?row('Timer',`<span class="pf-gold">${dt(t.wait_until,'time')} · <span data-timer="${t.wait_until}">${timer>0?duration(timer):'Checking'}</span></span>`):''}
+      ${row('Price as of',at?dt(at,'full'):'—')}
+      </div>`;
+  }
   function dealCard(t){
     if(linked)return `<section class="pf-card pf-pad" id="pf-deal">
       <span role="status">Linked trade missing from the latest snapshot. Checking automatically…</span>
       ${btn('select','','Show latest trade')}</section>`;
     if(!t)return '<section class="pf-card pf-empty">No trades yet</section>';
     const open=payload.trades.filter(isLive);
-    const choices=isLive(t)?open:[...open,t];
+    const watch=!!t.watch_id;
+    const choices=[...open,...watches()];
+    if(!isLive(t)&&!watch)choices.push(t);
+    const spans=watch?[[60,'1m'],[300,'5m'],[900,'15m']]:[[900,'15m'],[3600,'1h'],[14400,'4h']];
+    const state=watch?tag(watchLabel(t).toUpperCase(),'pf-watch-rule'):tag('SHORT','pf-short')+tag(isLive(t)?'OPEN':'CLOSED',isLive(t)?'pf-up':'pf-mut');
     return `<section class="pf-card" id="pf-deal">
-      <div class="pf-tick"><div class="pf-tabs">${choices.map(d=>btn('select',d.id,`${isLive(d)?'<i class="pf-pip pf-up"></i>':''}${symbol(d)} ${gain(result(d))}`,d.id===t.id)).join('')}</div></div>
+      <div class="pf-tick"><div class="pf-tabs">${choices.map(d=>btn('select',chartId(d),
+        d.watch_id?`${symbol(d)} <span class="pf-watch-rule">${watchLabel(d)}</span>`:`${isLive(d)?'<i class="pf-pip pf-up"></i>':''}${symbol(d)} ${gain(result(d))}`,chartId(d)===chartId(t))).join('')}</div></div>
       <div class="pf-deal"><div class="pf-room">
-        ${grid(`<div class="pf-flex"><span class="pf-name">${symbol(t)}<span class="pf-mut"> / USDT</span></span>${tag('SHORT','pf-short')}${tag(isLive(t)?'OPEN':'CLOSED',isLive(t)?'pf-up':'pf-mut')}<small>${human(t.kind)} · ${esc(t.version)}</small></div>
-          <div class="pf-tabs">${[[900,'15m'],[3600,'1h'],[14400,'4h']].map(([v,k])=>btn('interval',v,k,interval===v)).join('')}</div>`)}
-        <div class="pf-candles" data-id="${esc(t.id)}"><div class="pf-empty">Loading candles…</div></div>
+        ${grid(`<div class="pf-flex"><span class="pf-name">${symbol(t)}<span class="pf-mut"> / USDT</span></span>${state}<small>${human(t.kind)} · ${esc(t.version)}</small></div>
+          <div class="pf-tabs">${spans.map(([v,k])=>btn('interval',v,k,interval===v)).join('')}</div>`)}
+        <div class="pf-candles" data-id="${esc(chartId(t))}"><div class="pf-empty">Loading candles…</div></div>
+        ${watch&&delayed(t)?'<small class="pf-gold">Waiting for fresh data</small>':''}
         ${t.bars_status==='partial'?`<small class="pf-gold">Missing candles · ${esc(t.missing_bars)}</small>`:''}
         ${isLive(t)&&(!t.candles_at||now()-t.candles_at>240)?`<small class="pf-gold">Candles delayed · ${dt(t.candles_at)} MSK</small>`:''}
-      </div><div class="pf-side">${estimates(t)}</div></div>
-      ${details(t)}
+      </div><div class="pf-side">${watch?watchDetails(t):estimates(t)}</div></div>
+      ${watch?'':details(t)}
     </section>`;
   }
   const skipLabels={
@@ -942,7 +1001,7 @@ nav button { flex:1; padding:11px 4px }
     const start=open?t.entry_ts:t.due;
     const end=valid(t.planned_exit)&&t.planned_exit>start?t.planned_exit:null;
     const overdue=open&&end&&now()>end;
-    const name=open?btn('select',t.id,symbol(t)+' ↗'):`<b>${symbol(t)}</b>`;
+    const name=open||t.watch_id?btn('select',chartId(t),symbol(t)+' ↗'):`<b>${symbol(t)}</b>`;
     const version=(open||skip)&&t.version?`<span class="pf-version"> · ${esc(t.version)}</span>`:'';
     const title=`<span class="pf-flex">${name}<small>${human(t.kind)}${version}</small>${rating(t)}</span>`;
     return `<div class="pf-item pf-${state}">
@@ -984,14 +1043,13 @@ nav button { flex:1; padding:11px 4px }
   function candidate(t,shared){
     if(t.status==='queued'&&underMinimum(t))return calendarRow(t,'below','Below 0.75');
     const waiting=t.status==='pending'&&valid(t.wait_until);
-    const label=t.status==='entering'?'Entering':waiting?'Waiting':t.status==='pending'?'Checking':'Queued';
+    const label=t.status==='entering'?'Entering':t.status==='pending'?watchLabel(t):'Queued';
     const preview=!err&&payload.live?.status==='Running'&&now()-payload.account.updated<=135&&
       now()-payload.journal_at<180&&now()<t.due&&payload.strategy?.budget?.status==='ok';
     const target=sizeLabel(['U','U+'].includes(t.version)?'Target':'Est.',t.target,t.target_low);
     const base=preview?sizeLabel('Base ≈',t.base_size):'';
     const value=target||base||(shared?'<small>Shared budget</small>':'');
-    const triggers=[valid(t.trigger)?'Rebound to '+price(t.trigger):'',valid(t.continuation)?'15m close ≤ '+price(t.continuation):''].filter(Boolean);
-    const note=waiting?[triggers.join(' or '),'Until '+dt(t.wait_until,'time')].filter(Boolean).join(' · '):'';
+    const note=waiting?[watchConditions(t),t.wait_stage==='pause'?'':'Until '+dt(t.wait_until,'time')].filter(Boolean).join(' · '):'';
     return calendarRow(t,['entering','pending'].includes(t.status)?'pending':'queued',label,{value,note});
   }
   function schedule(){
@@ -1040,30 +1098,48 @@ nav button { flex:1; padding:11px 4px }
     if(t.bars_status==='archived'){
       el.innerHTML='<div class="pf-empty">Candles archived · execution history below</div>';return;
     }
-    const saved=bars.get(t.id);
+    const id=chartId(t),saved=bars.get(id);
     let candles=saved?.candles;
     try{
       if(!candles||(saved.bars_rev??saved.candles_at)!==(t.bars_rev??t.candles_at)){
-        const r=await api('/api/portfolio?chart='+encodeURIComponent(t.id));
+        const r=await api('/api/portfolio?chart='+encodeURIComponent(id));
         if(!Array.isArray(r.candles))throw Error();
-        if(!bars.has(t.id)&&bars.size>=6)bars.delete(bars.keys().next().value);
-        bars.set(t.id,r);candles=r.candles;
+        if(!el.isConnected||id!==selected)return;
+        if(!bars.has(id)&&bars.size>=6)bars.delete(bars.keys().next().value);
+        bars.set(id,r);candles=r.candles;
       }
     }catch{
       if(el.isConnected)el.innerHTML='<div class="pf-empty">Chart unavailable. Retry with Refresh.</div>';
       return;
     }
-    if(!el.isConnected||t.id!==selected||!root?.contains(el))return;
+    if(!el.isConnected||id!==selected||!root?.contains(el))return;
+    if(t.watch_id){
+      if(!candles.length){
+        el.innerHTML='<div class="pf-empty">Waiting for minute candles…</div>';
+        return;
+      }
+      window.drawDealChart(el,{candles,candlesAt:bars.get(id)?.candles_at,waiting:true,watchId:id,interval,
+        signalTime:t.wait_start||t.due,signalPrice:t.reference,trigger:t.trigger,guard:t.guard,waitUntil:t.wait_until,
+        last:candles[candles.length-1][4]});
+      return;
+    }
     window.drawDealChart(el,{candles,candlesAt:t.candles_at,qty:t.qty,entryTime:t.entry_ts,entryPrice:t.entry,
       exitTime:t.exit_ts,exitPrice:t.exit,stop:isLive(t)&&(!t.stop_verified||!pos(t)||now()-payload.journal_at>=180)?null:t.stop,
       mark:pos(t)?.mark,planTime:t.planned_exit,partials:t.partials,stops:t.stops,interval});
   }
+  function currentChart(){
+    const list=watches();
+    return payload.trades.find(t=>t.id===(linked||selected))||
+      (linked?null:list.find(t=>t.watch_id===selected)||payload.trades.find(isLive)||list[0]||payload.trades[0]);
+  }
   function render(jump=false){
     if(!payload||!root?.isConnected)return;
     if(linked&&!root.dataset.built)jump=true;
-    const t=payload.trades.find(t=>t.id===(linked||selected))||(linked?null:payload.trades[0]);
+    const t=currentChart();
     if(t)linked=null;
-    selected=t?.id;
+    const id=t&&chartId(t);
+    if(selected!==id)interval=t?.watch_id?60:900;
+    selected=id;
     const expanded=new Set([...root.querySelectorAll('details[open]')].map(e=>e.dataset.persist));
     const prevScroll=$('.pf-tick')?.scrollLeft;
     const focus=root.contains(document.activeElement)?document.activeElement?.dataset:null;
@@ -1107,8 +1183,13 @@ nav button { flex:1; padding:11px 4px }
       const changed=forced||err||!payload||data.version!==payload.version||data.updated!==payload.updated||
         data.account.updated!==payload.account.updated||data.live?.status!==payload.live?.status||
         data.time-data.account.updated>135||data.time-data.journal_at>180;
+      const watched=payload?.queue.find(t=>t.watch_id&&t.watch_id===selected);
+      if(watched){
+        const fill=data.trades.find(t=>sameSignal(t,watched));
+        if(fill){selected=fill.id;interval=900;}
+      }
       payload=data;from=Date.now();err=false;
-      if(root?.isConnected&&(changed||!root.dataset.built))render();
+      if(root?.isConnected&&(changed||!root.dataset.built||watched&&delayed(watched)))render();
     }catch(e){
       err=true;
       if(payload)render();
@@ -1134,13 +1215,13 @@ nav button { flex:1; padding:11px 4px }
     }
     if(act.pf==='select'){
       linked=null;
-      if(selected!==v)interval=900;
+      if(selected!==v)interval=watches().some(t=>t.watch_id===v)?60:900;
       selected=v;render(!!e.target.closest('#pf-journal,#pf-agenda'));
     }
     if(act.pf==='interval'){
       interval=Number(v);
       root.querySelectorAll('[data-pf=interval]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.arg===v)));
-      paint(payload.trades.find(x=>x.id===selected));
+      paint(currentChart());
     }
   }
   window.unmountPortfolio=()=>{
@@ -1162,6 +1243,15 @@ nav button { flex:1; padding:11px 4px }
     refresh();
   };
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh(true);});
+  setInterval(()=>{
+    if(!root?.isConnected||!payload||document.hidden)return;
+    const timer=$('[data-timer]');
+    if(timer){
+      const left=Number(timer.dataset.timer)-now();
+      const message=left>0?duration(left):'Checking';
+      if(timer.textContent!==message)timer.textContent=message;
+    }
+  },1000);
   setInterval(()=>refresh(),20000);
 })();
 
